@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs_nav with context %}
+{% block title %}{{ legal.title }} | Canon Alex{% endblock %}
+{% block meta_description %}{{ legal.intro|truncate(155, true, '…') }}{% endblock %}
+{% block canonical %}{{ site_url }}{{ request.path }}{% endblock %}
+
+{% block content %}
+<section class="page-head page-head-compact">
+  <div class="container">
+    {{ breadcrumbs_nav(breadcrumbs) }}
+    <div class="page-head-row">
+      <div>
+        <span class="kicker">{{ icon('shield', size=16) }} سياسات المتجر</span>
+        <h1>{{ legal.title }}</h1>
+        <p class="page-head-sub">{{ legal.intro }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-legal">
+  <div class="container legal-layout">
+    <article class="legal-body">
+      {% for heading, paragraphs in legal.sections %}
+      <section class="legal-section">
+        <h2><span>{{ loop.index }}</span>{{ heading }}</h2>
+        {% for para in paragraphs %}<p>{{ para }}</p>{% endfor %}
+      </section>
+      {% endfor %}
+      <p class="legal-updated">آخر تحديث: ديسمبر 2026 — للاستفسار عن أي بند تواصل معنا على {{ settings.store_phone }} أو واتساب {{ settings.store_whatsapp }}.</p>
+    </article>
+    <aside class="legal-side">
+      <div class="summary-card">
+        <h3>روابط مهمة</h3>
+        <ul class="legal-links">
+          <li><a href="{{ url_for('content.privacy') }}" class="{% if request.endpoint == 'content.privacy' %}is-active{% endif %}">سياسة الخصوصية</a></li>
+          <li><a href="{{ url_for('content.terms') }}" class="{% if request.endpoint == 'content.terms' %}is-active{% endif %}">الشروط والأحكام</a></li>
+          <li><a href="{{ url_for('content.returns') }}">الاستبدال والاسترجاع</a></li>
+          <li><a href="{{ url_for('content.shipping') }}">الشحن والتوصيل</a></li>
+          <li><a href="{{ url_for('content.faq') }}">الأسئلة الشائعة</a></li>
+        </ul>
+        <a href="{{ url_for('content.contact') }}" class="btn btn-outline btn-block">تواصل معنا</a>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

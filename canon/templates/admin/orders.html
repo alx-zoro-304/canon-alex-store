@@ -1,0 +1,70 @@
+{% extends 'admin/base.html' %}
+{% block title %}الطلبات{% endblock %}
+{% block page_title %}الطلبات{% endblock %}
+{% block page_sub %}<p>{{ total }} طلب {{ 'مطابق للفلاتر' if status or payment or q else 'إجمالي' }}.</p>{% endblock %}
+
+{% block content %}
+<section class="ad-card">
+  <form method="get" action="{{ url_for('admin.orders') }}" class="ad-filters">
+    <div class="ad-field ad-field-grow">
+      <label for="oq">بحث</label>
+      <input type="search" id="oq" name="q" value="{{ q }}" placeholder="رقم الطلب، اسم العميل، أو الموبايل…">
+    </div>
+    <div class="ad-field">
+      <label for="ostatus">حالة الطلب</label>
+      <select id="ostatus" name="status">
+        <option value="">كل الحالات</option>
+        {% for k, v in ORDER_STATUSES.items() %}<option value="{{ k }}" {% if status == k %}selected{% endif %}>{{ v }} ({{ counts.get(k, 0) }})</option>{% endfor %}
+      </select>
+    </div>
+    <div class="ad-field">
+      <label for="opay">حالة الدفع</label>
+      <select id="opay" name="payment">
+        <option value="">الكل</option>
+        {% for k, v in PAYMENT_STATUSES.items() %}<option value="{{ k }}" {% if payment == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="ad-filter-actions">
+      <button type="submit" class="ad-btn ad-btn-dark">{{ icon('filter', size=16) }} تصفية</button>
+      <a href="{{ url_for('admin.orders') }}" class="ad-btn ad-btn-ghost">مسح</a>
+    </div>
+  </form>
+
+  {% if orders %}
+  <div class="ad-table-wrap">
+    <table class="ad-table">
+      <thead>
+        <tr><th>الطلب</th><th>العميل</th><th>المحافظة</th><th>الإجمالي</th><th>الدفع</th><th>حالة الدفع</th><th>حالة الطلب</th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td><a href="{{ url_for('admin.order_detail', order_id=o.id) }}" class="ad-link" dir="ltr">{{ o.order_number }}</a><small class="ad-block">{{ o.created_at|dt_ar }}</small></td>
+          <td><strong>{{ o.customer_name }}</strong><small class="ad-block" dir="ltr">{{ o.phone|phone_ar }}</small></td>
+          <td>{{ o.governorate or '—' }}<small class="ad-block">{{ {'card': 'بطاقة', 'wallet': 'محفظة', 'instapay': 'إنستاباي', 'cod': 'كاش عند الاستلام'}.get(o.payment_method, o.payment_method) }}</small></td>
+          <td><strong>{{ o.total_minor|money }}</strong></td>
+          <td>{{ {'card': 'بطاقة', 'wallet': 'محفظة', 'instapay': 'إنستاباي / بنكي', 'cod': 'عند الاستلام'}.get(o.payment_method, o.payment_method) }}</td>
+          <td><span class="ad-badge ad-badge-{{ {'paid': 'green', 'pending': 'amber', 'failed': 'red', 'refunded': 'blue'}.get(o.payment_status, 'gray') }}">{{ PAYMENT_STATUSES.get(o.payment_status, o.payment_status) }}</span></td>
+          <td><span class="ad-badge ad-badge-{{ {'pending': 'amber', 'confirmed': 'blue', 'processing': 'blue', 'shipped': 'violet', 'delivered': 'green', 'cancelled': 'red'}.get(o.order_status, 'gray') }}">{{ ORDER_STATUSES.get(o.order_status, o.order_status) }}</span></td>
+          <td><a href="{{ url_for('admin.order_detail', order_id=o.id) }}" class="ad-icon-btn" aria-label="تفاصيل الطلب {{ o.order_number }}">{{ icon('eye', size=17) }}</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pages > 1 %}
+  <nav class="ad-pagination" aria-label="تصفح الصفحات">
+    {% if page > 1 %}<a href="{{ url_for('admin.orders', page=page-1, status=status or None, payment=payment or None, q=q or None) }}" class="ad-page-btn">السابق</a>{% endif %}
+    {% for n in range(1, pages + 1) %}
+      {% if n == page %}<span class="ad-page-num is-current">{{ n }}</span>
+      {% elif n == 1 or n == pages or (n >= page - 2 and n <= page + 2) %}<a href="{{ url_for('admin.orders', page=n, status=status or None, payment=payment or None, q=q or None) }}" class="ad-page-num">{{ n }}</a>
+      {% elif n == page - 3 or n == page + 3 %}<span class="ad-page-dots">…</span>{% endif %}
+    {% endfor %}
+    {% if page < pages %}<a href="{{ url_for('admin.orders', page=page+1, status=status or None, payment=payment or None, q=q or None) }}" class="ad-page-btn">التالي</a>{% endif %}
+  </nav>
+  {% endif %}
+  {% else %}
+  <div class="ad-empty">{{ icon('shopping-bag', size=36) }}<h3>لا توجد طلبات مطابقة</h3><p>جرّب تغيير الفلاتر أو امسحها لعرض كل الطلبات.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,422 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import product_card, stars with context %}
+
+{% block title %}Canon Alex — طابعات Canon وأحبار وخراطيش في سموحة، الإسكندرية{% endblock %}
+{% block meta_description %}تسوق طابعات Canon الجديدة والمستعملة كسر زيرو (PIXMA و i-SENSYS)، أحبار أصلية ومتوافقة، خراطيش وقطع غيار في Canon Alex بسموحة – الإسكندرية. شحن لكل مصر، دفع عند الاستلام وبطاقات وإنستاباي.{% endblock %}
+
+{% block content %}
+{% set hero = namespace(p=featured_printers[0] if featured_printers else None) %}
+{% for fp in featured_printers %}{% if fp.slug == 'canon-pixma-g3470' %}{% set hero.p = fp %}{% endif %}{% endfor %}
+
+{# ============================== HERO (Amazon/Shopify style) ============================== #}
+<section class="amz-hero">
+  <div class="container">
+
+    <!-- شريط البحث -->
+    <div class="amz-search-wrap">
+      <form action="{{ url_for('shop.search') }}" method="get" role="search" class="amz-search-form">
+        <span class="amz-search-ico">{{ icon('search', size=18) }}</span>
+        <label class="sr-only" for="amz-q">ابحث في المتجر</label>
+        <input id="amz-q" name="q" type="search" placeholder="ابحث عن طابعة، حبر، خرطوشة أو موديل (مثل: G3430، LBP243dw، 054)..." autocomplete="off">
+        <button type="submit" class="amz-search-btn">ابحث</button>
+      </form>
+      <div class="amz-search-tip">
+        <span>{{ icon('headphones', size=14) }}</span>
+        <span>محتاج مساعدة في الاختيار؟ <a href="{{ wa_link }}" target="_blank" rel="noopener">تواصل معنا على واتساب</a></span>
+      </div>
+    </div>
+
+    <!-- البنر الرئيسي: نص المنتج والمنتج المختار جنب بعض -->
+    <div class="amz-hero-body">
+      <div class="amz-hero-copy">
+        <span class="amz-eyebrow">Canon Alex · سموحة، الإسكندرية</span>
+        <h1 class="amz-hero-title">طابعتك الجاية <span>من مكان تثق فيه</span></h1>
+        <p class="amz-hero-sub">برنترات Canon جديدة واستعمال كسر زيرو، أحبار أصلية ومتوافقة، خراطيش وقطع غيار — سعر واضح وشحن لكل محافظات مصر.</p>
+        <div class="amz-hero-actions">
+          <a href="{{ url_for('shop.category', slug='printers') }}" class="btn btn-red btn-lg">تسوق البرنترات {{ icon('arrow-left', size=18) }}</a>
+          <a href="{{ url_for('shop.finder') }}" class="btn btn-outline btn-lg">اعرف الحبر المناسب لطابعتك {{ icon('sparkles', size=18) }}</a>
+        </div>
+        <div class="amz-trust">
+          <div class="amz-trust-item">
+            <span class="amz-trust-ico">{{ icon('truck', size=16) }}</span>
+            <div><strong>شحن لكل المحافظات</strong><span>أرامكس • بوسطة • البريد المصري</span></div>
+          </div>
+          <div class="amz-trust-item">
+            <span class="amz-trust-ico">{{ icon('shield-check', size=16) }}</span>
+            <div><strong>منتجات أصلية ومضمونة</strong><span>سعر واضح، مواصفات حقيقية</span></div>
+          </div>
+          <div class="amz-trust-item">
+            <span class="amz-trust-ico">{{ icon('card', size=16) }}</span>
+            <div><strong>دفع مرن وآمن</strong><span>كاش عند الاستلام • بطاقة • إنستاباي</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="amz-hero-visual">
+        {% if hero.p %}
+        <article class="amz-product-card">
+          <span class="amz-product-badge">اختيارنا اليوم</span>
+          {% if hero.p.compare_at_minor and hero.p.compare_at_minor > hero.p.price_minor %}
+          <span class="amz-product-sale">وفر {{ ((hero.p.compare_at_minor - hero.p.price_minor) / 100)|round|int }} ج.م</span>
+          {% endif %}
+          <a class="amz-product-img" href="{{ url_for('shop.product', slug=hero.p.slug) }}">
+            <img src="{{ url_for('static', filename=hero.p.image) }}" alt="{{ hero.p.name }}" width="520" height="520" fetchpriority="high">
+          </a>
+          <div class="amz-product-info">
+            <span class="amz-product-cat">{{ hero.p.condition == 'new' and 'جديد' or 'استعمال كسر زيرو' }} • Canon</span>
+            <h3 class="amz-product-name"><a href="{{ url_for('shop.product', slug=hero.p.slug) }}">{{ hero.p.name }}</a></h3>
+            <p class="amz-product-desc">{{ hero.p.short_desc or 'أداء موثوق وتكلفة تشغيل مناسبة للاستخدام اليومي.' }}</p>
+            <div class="amz-product-foot">
+              <div class="amz-product-price">
+                <span class="amz-product-now">{{ hero.p.price_minor|money }}</span>
+                {% if hero.p.compare_at_minor and hero.p.compare_at_minor > hero.p.price_minor %}
+                <span class="amz-product-was">{{ hero.p.compare_at_minor|money }}</span>
+                {% endif %}
+              </div>
+              <a class="amz-product-buy" href="{{ url_for('shop.product', slug=hero.p.slug) }}">عرض المنتج {{ icon('arrow-left', size=16) }}</a>
+            </div>
+          </div>
+        </article>
+        {% endif %}
+      </div>
+    </div>
+
+  </div>
+</section>
+
+{# ============================== QUICK CATEGORY CARDS ============================== #}
+<section class="p-quick-cats">
+  <div class="container">
+    <div class="p-quick-grid">
+      <a class="p-quick-card" href="{{ url_for('shop.category', slug='new-printers') }}">
+        <div class="p-quick-media">{{ icon('printer', size=34) }}</div>
+        <div class="p-quick-body">
+          <span class="p-quick-kicker">تسوق الآن</span>
+          <h3>برنترات جديدة</h3>
+          <p>أحدث موديلات Canon بضمان وسعر واضح.</p>
+          <span class="p-quick-link">اكتشف {{ icon('arrow-left', size=15) }}</span>
+        </div>
+      </a>
+      <a class="p-quick-card" href="{{ url_for('shop.category', slug='used-printers') }}">
+        <div class="p-quick-media p-quick-media-ink">{{ icon('badge-check', size=34) }}</div>
+        <div class="p-quick-body">
+          <span class="p-quick-kicker">قيمة أوفر</span>
+          <h3>كسر زيرو</h3>
+          <p>ليزر مستعمل بحالة ممتازة بسعر اقتصادي.</p>
+          <span class="p-quick-link">اكتشف {{ icon('arrow-left', size=15) }}</span>
+        </div>
+      </a>
+      <a class="p-quick-card" href="{{ url_for('shop.category', slug='inks') }}">
+        <div class="p-quick-media p-quick-media-blue">{{ icon('droplet', size=34) }}</div>
+        <div class="p-quick-body">
+          <span class="p-quick-kicker">الاستهلاكات</span>
+          <h3>أحبار وخراطيش</h3>
+          <p>أصلي ومتوافق — اختار المناسب لموديلك.</p>
+          <span class="p-quick-link">اكتشف {{ icon('arrow-left', size=15) }}</span>
+        </div>
+      </a>
+      <a class="p-quick-card p-quick-card-dark" href="{{ url_for('shop.finder') }}">
+        <div class="p-quick-media p-quick-media-red">{{ icon('scan', size=34) }}</div>
+        <div class="p-quick-body">
+          <span class="p-quick-kicker">أداة ذكية</span>
+          <h3>دليل الحبر</h3>
+          <p>اختار موديل طابعتك وهنقولك الأنسب.</p>
+          <span class="p-quick-link">جرّب الدليل {{ icon('arrow-left', size=15) }}</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+{# ============================== SHOP BY NEED ============================== #}
+<section class="section section-needs">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="kicker">ابدأ من هنا</span>
+        <h2 class="section-title">بتدور على إيه؟</h2>
+      </div>
+      <a href="{{ url_for('shop.shop') }}" class="link-more">تصفح كل المنتجات {{ icon('arrow-left', size=16) }}</a>
+    </div>
+    <div class="needs-grid">
+      {% for n in needs %}
+      <a class="need-card need-{{ n.accent }}" href="{{ url_for('shop.category', slug=n.slug) }}">
+        <div class="need-top">
+          <span class="need-ico">{{ icon(n.icon, size=24) }}</span>
+          <span class="need-count">{{ n.count }} منتج</span>
+        </div>
+        <h3>{{ n.label }}</h3>
+        <p>{{ n.desc }}</p>
+        <div class="need-bottom">
+          {% if n.image %}<span class="need-thumb"><img src="{{ url_for('static', filename=n.image) }}" alt="" loading="lazy" width="120" height="120"></span>{% endif %}
+          <span class="need-cta">تسوق الآن {{ icon('arrow-left', size=17) }}</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ============================== CATEGORIES ============================== #}
+<section class="section section-cats">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="kicker">الأقسام</span>
+        <h2 class="section-title">كل احتياجات الطباعة في مكان واحد</h2>
+      </div>
+    </div>
+    <div class="cats-grid">
+      {% set cat_tints = {'printers': 'tint-red', 'new-printers': 'tint-teal', 'used-printers': 'tint-ink', 'color-printers': 'tint-amber', 'mono-printers': 'tint-slate', 'inks': 'tint-blue', 'cartridges': 'tint-violet', 'spare-parts': 'tint-green', 'offers': 'tint-rose'} %}
+      {% set cat_icons = {'printers': 'printer', 'new-printers': 'sparkles', 'used-printers': 'badge-check', 'color-printers': 'palette', 'mono-printers': 'contrast', 'inks': 'droplet', 'cartridges': 'package', 'spare-parts': 'wrench', 'offers': 'tag'} %}
+      {% for c in tree %}
+      <a class="cat-card {{ cat_tints.get(c.slug, 'tint-red') }}" href="{{ url_for('shop.category', slug=c.slug) }}">
+        <span class="cat-ico">{{ icon(cat_icons.get(c.slug, c.icon), size=26) }}</span>
+        <h3>{{ c.name }}</h3>
+        <p>{{ c.description|truncate(74, true, '…') }}</p>
+        <div class="cat-foot">
+          <span class="cat-count">{{ c.product_count }} منتج</span>
+          <span class="cat-arrow">{{ icon('arrow-left', size=18) }}</span>
+        </div>
+      </a>
+      {% endfor %}
+      <a class="cat-card cat-card-finder" href="{{ url_for('shop.finder') }}">
+        <span class="cat-ico">{{ icon('scan', size=26) }}</span>
+        <h3>مش لاقي موديل طابعتك؟</h3>
+        <p>استخدم دليل الحبر الذكي: اختار موديل الطابعة وهيظهرلك كل الأحبار والخراطيش وقطع الغيار المتوافقة.</p>
+        <div class="cat-foot">
+          <span class="cat-count">دليل الحبر الذكي</span>
+          <span class="cat-arrow">{{ icon('arrow-left', size=18) }}</span>
+        </div>
+      </a>
+    </div>
+    <div class="subcat-chips">
+      <span>الأكثر طلبًا:</span>
+      <a href="{{ url_for('shop.category', slug='original-inks') }}">أحبار أصلية</a>
+      <a href="{{ url_for('shop.category', slug='compatible-inks') }}">أحبار متوافقة</a>
+      <a href="{{ url_for('shop.category', slug='ink-cartridges') }}">خراطيش حبر</a>
+      <a href="{{ url_for('shop.category', slug='laser-toners') }}">خراطيش ليزر</a>
+      <a href="{{ url_for('shop.category', slug='printheads') }}">هيدات طباعة</a>
+      <a href="{{ url_for('shop.category', slug='maintenance-kits') }}">صناديق صيانة</a>
+      <a href="{{ url_for('shop.category', slug='inkjet-printers') }}">برنترات حبر مستمر</a>
+      <a href="{{ url_for('shop.category', slug='laser-bw-printers') }}">برنترات ليزر أبيض وأسود</a>
+      <a href="{{ url_for('shop.category', slug='laser-color-printers') }}">برنترات ليزر ملونة</a>
+    </div>
+  </div>
+</section>
+
+{# ============================== SHELF (TABS) ============================== #}
+<section class="section section-shelf">
+  <div class="container">
+    <div class="shelf-head">
+      <div>
+        <span class="kicker">مختارات Canon Alex</span>
+        <h2 class="section-title">الأكثر طلبًا هذا الشهر</h2>
+      </div>
+      <div class="shelf-tabs" role="tablist" aria-label="أقسام المنتجات">
+        <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-tab="best" id="tab-best">الأكثر مبيعًا</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="new" id="tab-new">وصل حديثًا</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="printers" id="tab-printers">برنترات مختارة</button>
+      </div>
+    </div>
+    <div class="tab-panel is-active" data-panel="best" role="tabpanel" aria-labelledby="tab-best">
+      <div class="products-grid products-grid-4">
+        {% for p in best_sellers %}{{ product_card(p) }}{% endfor %}
+      </div>
+      <div class="shelf-more"><a href="{{ url_for('shop.shop', best_seller='1') }}" class="btn btn-outline">كل الأكثر مبيعًا {{ icon('arrow-left', size=17) }}</a></div>
+    </div>
+    <div class="tab-panel" data-panel="new" role="tabpanel" aria-labelledby="tab-new" hidden>
+      <div class="products-grid products-grid-4">
+        {% for p in new_arrivals %}{{ product_card(p) }}{% endfor %}
+      </div>
+      <div class="shelf-more"><a href="{{ url_for('shop.shop', new_arrival='1') }}" class="btn btn-outline">كل الجديد {{ icon('arrow-left', size=17) }}</a></div>
+    </div>
+    <div class="tab-panel" data-panel="printers" role="tabpanel" aria-labelledby="tab-printers" hidden>
+      <div class="products-grid products-grid-4">
+        {% for p in featured_printers %}{{ product_card(p) }}{% endfor %}
+      </div>
+      <div class="shelf-more"><a href="{{ url_for('shop.category', slug='printers') }}" class="btn btn-outline">كل البرنترات {{ icon('arrow-left', size=17) }}</a></div>
+    </div>
+  </div>
+</section>
+
+{# ============================== FINDER BANNER ============================== #}
+<section class="section section-finder-band">
+  <div class="container">
+    <div class="finder-band">
+      <div class="finder-band-bg" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="finder-band-copy">
+        <span class="finder-eyebrow">{{ icon('sparkles', size=16) }} دليل الحبر الذكي</span>
+        <h2>مش عارف تجيب حبر إيه لطابعتك؟</h2>
+        <p>اختار موديل الطابعة من {{ models_total }} موديل مدعوم، وهيظهرلك فورًا كل الأحبار والخراطيش وقطع الغيار المتوافقة — أصلية ومتوافقة، بأسعار محدثة.</p>
+        <div class="finder-band-cta">
+          <a href="{{ url_for('shop.finder') }}" class="btn btn-white btn-lg">افتح دليل الحبر {{ icon('arrow-left', size=18) }}</a>
+          <a href="{{ wa_link }}" target="_blank" rel="noopener" class="btn btn-wa-outline btn-lg">{{ icon('whatsapp', size=18) }} اسأل على واتساب</a>
+        </div>
+      </div>
+      <div class="finder-band-models" aria-label="سلاسل الطابعات المدعومة">
+        <div class="fbm-head">{{ icon('printer', size=18) }} السلاسل المدعومة</div>
+        <div class="fbm-list">
+          {% for s in series_list[:6] %}
+          <a href="{{ url_for('shop.finder') }}#series-{{ loop.index }}" class="fbm-item"><span>{{ s.series }}</span><small>{{ s.models }} موديل</small></a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ============================== FEATURED PRINTERS ============================== #}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="kicker">برنترات</span>
+        <h2 class="section-title">برنترات مختارة بعناية</h2>
+        <p class="section-sub">من الحبر المستمر الاقتصادي لليزر السريع للمكاتب — كلها متوفرة في فرع سموحة.</p>
+      </div>
+      <a href="{{ url_for('shop.category', slug='printers') }}" class="link-more">كل البرنترات {{ icon('arrow-left', size=16) }}</a>
+    </div>
+    <div class="products-grid products-grid-4">
+      {% for p in featured_printers %}{{ product_card(p) }}{% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ============================== CONSUMABLES ============================== #}
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="kicker">أحبار • خراطيش • قطع غيار</span>
+        <h2 class="section-title">خلّي طابعتك شغالة دايمًا</h2>
+        <p class="section-sub">أحبار أصلية Canon، بدائل متوافقة بجودة عالية، وقطع صيانة أصلية — كلها متوفرة بأسعار واضحة.</p>
+      </div>
+      <div class="head-links">
+        <a href="{{ url_for('shop.category', slug='inks') }}" class="pill-link">أحبار</a>
+        <a href="{{ url_for('shop.category', slug='cartridges') }}" class="pill-link">خراطيش</a>
+        <a href="{{ url_for('shop.category', slug='spare-parts') }}" class="pill-link">قطع غيار</a>
+      </div>
+    </div>
+    <div class="products-grid products-grid-4">
+      {% for p in consumables %}{{ product_card(p) }}{% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ============================== STORE / SERVICES ============================== #}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="kicker">ليه Canon Alex؟</span>
+        <h2 class="section-title">بنبيع ونصلّح ونستشار — مش بس بنبيع</h2>
+      </div>
+    </div>
+    <div class="services-grid">
+      <div class="service-card">
+        <span class="service-ico">{{ icon('truck', size=24) }}</span>
+        <h3>شحن لكل محافظات مصر</h3>
+        <p>اختر بين أرامكس أو بوبسطة أو البريد المصري، وتقدر تستلم مجانًا من فرعنا في سموحة. الشحن مجاني للطلبات فوق 5,000 ج.م.</p>
+      </div>
+      <div class="service-card">
+        <span class="service-ico">{{ icon('card', size=24) }}</span>
+        <h3>دفع مرن وآمن</h3>
+        <p>ادفع عند الاستلام، أو بالبطاقة أو المحفظة عبر بوابة دفع آمنة، أو إنستاباي / تحويل بنكي على حساب الشركة.</p>
+      </div>
+      <div class="service-card">
+        <span class="service-ico">{{ icon('shield-check', size=24) }}</span>
+        <h3>أصلي أو متوافق… واضح</h3>
+        <p>كل منتج موضح إذا كان أصلي Genuine أو متوافق بجودة عالية، وكل البرنترات المستعملة استعمال خارج كسر زيرو بحالة ممتازة.</p>
+      </div>
+      <div class="service-card">
+        <span class="service-ico">{{ icon('headphones', size=24) }}</span>
+        <h3>دعم فني حقيقي</h3>
+        <p>مش متأكد من الحبر المناسب؟ ابعتلنا موديل طابعتك على واتساب، أو زورنا في الفرع وفريقنا يساعدك في الاختيار.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ============================== OFFERS STRIP ============================== #}
+<section class="section section-offers">
+  <div class="container">
+    <div class="offers-strip">
+      <div class="offers-copy">
+        <span class="offers-tag">{{ icon('tag', size=16) }} عروض توفير</span>
+        <h2>وفّر أكتر مع باقات الأحبار والخصومات</h2>
+        <p>استخدم كود <strong>CANON5</strong> واستمتع بخصم 5% على الطلبات فوق 1,000 ج.م (بحد أقصى 500 ج.م)، وكمان شحن مجاني فوق 5,000 ج.م.</p>
+        <a href="{{ url_for('shop.offers') }}" class="btn btn-ink btn-lg">شوف كل العروض {{ icon('arrow-left', size=18) }}</a>
+      </div>
+      <div class="offers-cards">
+        {% for p in offers_products %}{{ product_card(p, compact=True) }}{% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ============================== STORE VISIT ============================== #}
+<section class="section section-store">
+  <div class="container">
+    <div class="store-grid">
+      <div class="store-map">
+        <iframe title="موقع Canon Alex على الخريطة — 29 شارع فوزي معاذ، سموحة، الإسكندرية" src="{{ settings.store_map_embed }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      </div>
+      <div class="store-info">
+        <span class="kicker">زورنا في الفرع</span>
+        <h2 class="section-title">Canon Alex — سموحة، الإسكندرية</h2>
+        <p class="store-lead">تعالى شوف البرنترات بنفسك، أو استلم طلبك من الفرع خلال ساعات العمل. فريقنا هيساعدك تختار الأنسب لاحتياجك وميزانيتك.</p>
+        <ul class="store-list">
+          <li><span class="si-ico">{{ icon('map-pin', size=20) }}</span><div><strong>العنوان</strong><span>{{ settings.store_address }}</span></div></li>
+          <li><span class="si-ico">{{ icon('clock', size=20) }}</span><div><strong>مواعيد العمل</strong><span>{{ settings.store_hours }}</span></div></li>
+          <li><span class="si-ico">{{ icon('whatsapp', size=20) }}</span><div><strong>واتساب</strong><a href="{{ wa_link }}" target="_blank" rel="noopener" dir="ltr">{{ settings.store_whatsapp }}</a></div></li>
+          <li><span class="si-ico">{{ icon('phone', size=20) }}</span><div><strong>الموبايل / الاستعلامات</strong><a href="tel:{{ settings.store_phone }}" dir="ltr">{{ settings.store_phone }}</a></div></li>
+        </ul>
+        <div class="store-cta">
+          <a href="{{ settings.store_map_url }}" target="_blank" rel="noopener" class="btn btn-red">{{ icon('map-pin', size=18) }} الاتجاهات على خرائط Google</a>
+          <a href="{{ wa_link }}" target="_blank" rel="noopener" class="btn btn-wa">{{ icon('whatsapp', size=18) }} تواصل واتساب</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ============================== FAQ ============================== #}
+<section class="section section-alt">
+  <div class="container faq-layout">
+    <div class="faq-head">
+      <span class="kicker">أسئلة شائعة</span>
+      <h2 class="section-title">عندك سؤال؟ غالبًا الإجابة هنا</h2>
+      <p class="section-sub">لو مش لاقي إجابة لسؤالك، تواصل معنا على واتساب أو من صفحة التواصل وهنرد عليك في أسرع وقت.</p>
+      <a href="{{ url_for('content.faq') }}" class="link-more">كل الأسئلة الشائعة {{ icon('arrow-left', size=16) }}</a>
+    </div>
+    <div class="faq-list">
+      {% for q, a in faqs %}
+      <details class="faq-item" {% if loop.first %}open{% endif %}>
+        <summary>{{ q }} <span class="faq-plus">{{ icon('plus', size=18) }}</span></summary>
+        <p>{{ a }}</p>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ============================== NEWSLETTER ============================== #}
+<section class="newsletter-section">
+  <div class="container">
+    <div class="newsletter-card">
+      <div class="newsletter-copy">
+        <span class="newsletter-ico">{{ icon('mail', size=26) }}</span>
+        <div>
+          <h2>عايز تعرف أول واحد بالعروض والمنتجات الجديدة؟</h2>
+          <p>سجّل بريدك الإلكتروني وهيوصلك كل جديد Canon Alex — بدون رسائل مزعجة.</p>
+        </div>
+      </div>
+      <form class="newsletter-form" data-newsletter novalidate>
+        <input type="email" name="email" placeholder="بريدك الإلكتروني" aria-label="بريدك الإلكتروني" required autocomplete="email">
+        <button type="submit" class="btn btn-ink btn-lg">اشترك {{ icon('arrow-left', size=18) }}</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

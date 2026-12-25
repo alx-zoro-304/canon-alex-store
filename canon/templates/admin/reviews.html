@@ -1,0 +1,54 @@
+{% extends 'admin/base.html' %}
+{% block title %}التقييمات{% endblock %}
+{% block page_title %}تقييمات العملاء{% endblock %}
+{% block page_sub %}<p>التقييمات الجديدة بتُنشر بعد موافقتك — {{ counts.pending }} بانتظار المراجعة من إجمالي {{ counts.all }} تقييم.</p>{% endblock %}
+
+{% block content %}
+<section class="ad-card">
+  <div class="ad-tabs" role="tablist" aria-label="تصفية التقييمات">
+    <a href="{{ url_for('admin.reviews', filter='pending') }}" class="ad-tab {% if flt == 'pending' %}is-active{% endif %}">بانتظار المراجعة <span class="ad-tab-count">{{ counts.pending }}</span></a>
+    <a href="{{ url_for('admin.reviews', filter='approved') }}" class="ad-tab {% if flt == 'approved' %}is-active{% endif %}">منشورة</a>
+    <a href="{{ url_for('admin.reviews', filter='all') }}" class="ad-tab {% if flt == 'all' %}is-active{% endif %}">الكل <span class="ad-tab-count">{{ counts.all }}</span></a>
+  </div>
+
+  {% if reviews %}
+  <div class="ad-reviews">
+    {% for r in reviews %}
+    <article class="ad-review-card {% if not r.is_approved %}is-pending{% endif %}">
+      <div class="ad-review-main">
+        <div class="ad-review-head">
+          <span class="ad-avatar ad-avatar-sm">{{ r.author[:1]|upper }}</span>
+          <strong>{{ r.author }}</strong>
+          <span class="ad-stars" aria-label="تقييم {{ r.rating }} من 5">{% for i in range(r.rating) %}★{% endfor %}{% for i in range(5 - r.rating) %}☆{% endfor %}</span>
+          <small>{{ r.created_at|dt_ar }}</small>
+          {% if r.is_approved %}<span class="ad-badge ad-badge-green">منشور</span>{% else %}<span class="ad-badge ad-badge-amber">بانتظار المراجعة</span>{% endif %}
+        </div>
+        {% if r.title %}<h3>{{ r.title }}</h3>{% endif %}
+        <p>{{ r.body }}</p>
+        <a href="{{ url_for('shop.product', slug=r.product_slug, _anchor='reviews') }}" target="_blank" rel="noopener" class="ad-link ad-review-prod">{{ icon('printer', size=15) }} {{ r.product_name }}</a>
+      </div>
+      <div class="ad-review-actions">
+        {% if r.is_approved %}
+        <form method="post" action="{{ url_for('admin.review_action', review_id=r.id, action='unapprove') }}">
+          <input type="hidden" name="_csrf" value="{{ csrf }}">
+          <button type="submit" class="ad-btn ad-btn-ghost ad-btn-sm">{{ icon('eye', size=15) }} إخفاء</button>
+        </form>
+        {% else %}
+        <form method="post" action="{{ url_for('admin.review_action', review_id=r.id, action='approve') }}">
+          <input type="hidden" name="_csrf" value="{{ csrf }}">
+          <button type="submit" class="ad-btn ad-btn-green ad-btn-sm">{{ icon('check', size=15) }} نشر التقييم</button>
+        </form>
+        {% endif %}
+        <form method="post" action="{{ url_for('admin.review_action', review_id=r.id, action='delete') }}" data-confirm="حذف التقييم نهائيًا؟">
+          <input type="hidden" name="_csrf" value="{{ csrf }}">
+          <button type="submit" class="ad-btn ad-btn-danger-ghost ad-btn-sm">{{ icon('trash', size=15) }} حذف</button>
+        </form>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="ad-empty">{{ icon('star', size=36) }}<h3>لا توجد تقييمات في القائمة دي</h3><p>لما العملاء يكتبوا تقييمات على المنتجات هتظهر هنا للمراجعة قبل النشر.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

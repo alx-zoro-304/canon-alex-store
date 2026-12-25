@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs_nav with context %}
+{% block title %}عن Canon Alex — متجر طابعات وأحبار Canon في سموحة، الإسكندرية{% endblock %}
+{% block meta_description %}Canon Alex فرع متخصص في بيع طابعات Canon الجديدة والمستعملة كسر زيرو، والأحبار الأصلية والمتوافقة، والخراطيش وقطع الغيار في سموحة، الإسكندرية.{% endblock %}
+{% block canonical %}{{ site_url }}{{ url_for('content.about') }}{% endblock %}
+
+{% block content %}
+<section class="page-head page-head-about">
+  <div class="container">
+    {{ breadcrumbs_nav(breadcrumbs) }}
+    <div class="about-hero">
+      <div class="about-hero-copy">
+        <span class="eyebrow eyebrow-light">{{ icon('store', size=16) }} عن المتجر</span>
+        <h1>Canon Alex — خبرة الطباعة في قلب سموحة</h1>
+        <p>من الطابعة للحبر وقطع الغيار… كل اللي تحتاجه للطباعة في مكان واحد. إحنا فرع متخصص في بيع منتجات وملحقات Canon في الإسكندرية: طابعات جديدة واستعمال خارج كسر زيرو، أحبار أصلية وبديلة، خراطيش ليزر، هيدات وصناديق صيانة — مع استشارة فنية حقيقية قبل ما تشتري.</p>
+        <div class="about-hero-cta">
+          <a href="{{ url_for('shop.shop') }}" class="btn btn-white btn-lg">تصفح المنتجات {{ icon('arrow-left', size=18) }}</a>
+          <a href="{{ settings.store_map_url }}" target="_blank" rel="noopener" class="btn btn-wa-outline btn-lg">{{ icon('map-pin', size=18) }} زورنا في سموحة</a>
+        </div>
+      </div>
+      <div class="about-hero-card">
+        <img src="{{ url_for('static', filename='brand/canon-alex-logo-transparent.png') }}" alt="Canon Alex" width="240" height="94">
+        <p>{{ settings.store_tagline }}</p>
+        <ul>
+          <li>{{ icon('map-pin', size=18) }}<span>{{ settings.store_address }}</span></li>
+          <li>{{ icon('clock', size=18) }}<span>{{ settings.store_hours }}</span></li>
+          <li>{{ icon('phone', size=18) }}<a href="tel:{{ settings.store_phone }}" dir="ltr">{{ settings.store_phone }}</a></li>
+          <li>{{ icon('whatsapp', size=18) }}<a href="{{ wa_link }}" target="_blank" rel="noopener" dir="ltr">{{ settings.store_whatsapp }}</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="about-stats">
+      <div class="about-stat"><strong>{{ counts.get('printers', 0) }}</strong><span>طابعة Canon جديدة واستعمال خارج</span></div>
+      <div class="about-stat"><strong>{{ counts.get('inks', 0) + counts.get('cartridges', 0) }}</strong><span>حبر وخرطوشة أصلية ومتوافقة</span></div>
+      <div class="about-stat"><strong>{{ counts.get('spare-parts', 0) }}</strong><span>قطع غيار وصيانة (هيدات، صناديق حبر)</span></div>
+      <div class="about-stat"><strong>27</strong><span>محافظة نوصل لها بالشحن</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container about-grid">
+    <div class="about-story">
+      <span class="kicker">قصتنا</span>
+      <h2 class="section-title">بنبيع ونستشير… مش بس بنبيع</h2>
+      <p>في سوق الطباعة، الفرق بين طباعة ممتازة وطابعة بتتلف بسرعة غالبًا بيرجع لاختيار الحبر المناسب. عشان كده في Canon Alex بنساعد عملاءنا يختاروا صح: نسألك عن موديل طابعتك، حجم شغلك، وميزانيتك، وبعدين نرشحلك الأنسب سواء كان حبر أصلي من Canon أو بديل متوافق بجودة عالية.</p>
+      <p>وبنفس الاهتمام، بنوفر طابعات Canon الجديدة بضمان الوكيل، وطابعات ليزر «استعمال خارج – كسر زيرو» بحالة ممتازة ومُختبرة قبل البيع — مناسبة جدًا للمكاتب والشركات اللي عايزة أداء احترافي بسعر اقتصادي.</p>
+      <p>الموقع ده هو النسخة الرقمية من الفرع: نفس المنتجات، نفس الأسعار، نفس فريق الدعم — بس أسهل في التصفح والطلب والشحن لأي محافظة في مصر.</p>
+      <div class="about-points">
+        <div class="about-point">{{ icon('badge-check', size=22) }}<div><strong>شفافية في الحالة والأصل</strong><span>كل منتج مكتوب عليه جديد ولا استعمال خارج، أصلي ولا متوافق — من غير لخبطة.</span></div></div>
+        <div class="about-point">{{ icon('sparkles', size=22) }}<div><strong>دليل الحبر الذكي</strong><span>أداة على الموقع تختار فيها موديل طابعتك وتعرضلك كل الأحبار والقطع المتوافقة معاه.</span></div></div>
+        <div class="about-point">{{ icon('headphones', size=22) }}<div><strong>دعم فني قريب منك</strong><span>واتساب وتليفون وفرع مفتوح يوميًا — نساعدك في الاختيار والتركيب والصيانة.</span></div></div>
+        <div class="about-point">{{ icon('truck', size=22) }}<div><strong>شحن لكل مصر</strong><span>شركاء شحن متعددين (أرامكس، بوبسطة، البريد المصري) واستلام مجاني من سموحة.</span></div></div>
+      </div>
+    </div>
+
+    <aside class="about-cats">
+      <h3>أقسام المتجر</h3>
+      <ul>
+        <li><a href="{{ url_for('shop.category', slug='printers') }}"><span>{{ icon('printer', size=19) }} برنترات</span><small>{{ counts.get('printers', 0) }} منتج</small></a></li>
+        <li><a href="{{ url_for('shop.category', slug='inks') }}"><span>{{ icon('droplet', size=19) }} أحبار</span><small>{{ counts.get('inks', 0) }} منتج</small></a></li>
+        <li><a href="{{ url_for('shop.category', slug='cartridges') }}"><span>{{ icon('package', size=19) }} خراطيش</span><small>{{ counts.get('cartridges', 0) }} منتج</small></a></li>
+        <li><a href="{{ url_for('shop.category', slug='spare-parts') }}"><span>{{ icon('wrench', size=19) }} قطع غيار وصيانة</span><small>{{ counts.get('spare-parts', 0) }} منتج</small></a></li>
+      </ul>
+      <div class="about-cta-card">
+        <h4>محتاج مساعدة تختار؟</h4>
+        <p>ابعتلنا موديل طابعتك أو صورة منها على واتساب وهنرد عليك بالمناسب.</p>
+        <a href="{{ wa_link }}" target="_blank" rel="noopener" class="btn btn-wa btn-block">{{ icon('whatsapp', size=18) }} تواصل واتساب</a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="kicker">زيارة الفرع</span>
+        <h2 class="section-title">تعالى شوف بنفسك</h2>
+        <p class="section-sub">الفرع في {{ settings.store_address }}.</p>
+      </div>
+    </div>
+    <div class="store-grid">
+      <div class="store-map">
+        <iframe title="موقع Canon Alex على الخريطة" src="{{ settings.store_map_embed }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      </div>
+      <div class="store-info">
+        <ul class="store-list">
+          <li><span class="si-ico">{{ icon('map-pin', size=20) }}</span><div><strong>العنوان</strong><span>{{ settings.store_address }}</span></div></li>
+          <li><span class="si-ico">{{ icon('clock', size=20) }}</span><div><strong>مواعيد العمل</strong><span>{{ settings.store_hours }}</span></div></li>
+          <li><span class="si-ico">{{ icon('whatsapp', size=20) }}</span><div><strong>واتساب</strong><a href="{{ wa_link }}" target="_blank" rel="noopener" dir="ltr">{{ settings.store_whatsapp }}</a></div></li>
+          <li><span class="si-ico">{{ icon('phone', size=20) }}</span><div><strong>الموبايل / الاستعلامات</strong><a href="tel:{{ settings.store_phone }}" dir="ltr">{{ settings.store_phone }}</a></div></li>
+          <li><span class="si-ico">{{ icon('phone', size=20) }}</span><div><strong>الخط الأرضي</strong><a href="tel:{{ settings.store_landline }}" dir="ltr">{{ settings.store_landline }}</a></div></li>
+        </ul>
+        <div class="store-cta">
+          <a href="{{ settings.store_map_url }}" target="_blank" rel="noopener" class="btn btn-red">{{ icon('map-pin', size=18) }} الاتجاهات على خرائط Google</a>
+          <a href="{{ url_for('content.contact') }}" class="btn btn-outline">{{ icon('mail', size=18) }} صفحة التواصل</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

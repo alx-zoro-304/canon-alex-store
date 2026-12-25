@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}{{ code }} — {{ 'الصفحة غير موجودة' if code == 404 else ('غير مسموح' if code == 403 else 'خطأ في الطلب') }} | Canon Alex{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<section class="section section-error">
+  <div class="container">
+    <div class="error-card">
+      <div class="error-code">{{ code }}</div>
+      <div class="error-ico">{% if code == 404 %}{{ icon('scan', size=40) }}{% elif code == 403 %}{{ icon('lock', size=40) }}{% else %}{{ icon('alert', size=40) }}{% endif %}</div>
+      <h1>{% if code == 404 %}مش لاقين الصفحة اللي بتدور عليها{% elif code == 403 %}مش مسموح لك بالوصول للصفحة دي{% else %}حصلت مشكلة في الطلب{% endif %}</h1>
+      <p>{{ message }}</p>
+      <div class="error-actions">
+        <a href="{{ url_for('shop.home') }}" class="btn btn-red btn-lg">{{ icon('store', size=19) }} الصفحة الرئيسية</a>
+        <a href="{{ url_for('shop.shop') }}" class="btn btn-outline btn-lg">تصفح المتجر {{ icon('arrow-left', size=18) }}</a>
+        <a href="{{ wa_link }}" target="_blank" rel="noopener" class="btn btn-wa">{{ icon('whatsapp', size=18) }} تواصل واتساب</a>
+      </div>
+      <div class="error-links">
+        <span>روابط مفيدة:</span>
+        <a href="{{ url_for('shop.finder') }}">دليل الحبر الذكي</a>
+        <a href="{{ url_for('checkout.track') }}">تتبع طلبك</a>
+        <a href="{{ url_for('content.faq') }}">الأسئلة الشائعة</a>
+        <a href="{{ url_for('content.contact') }}">تواصل معنا</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

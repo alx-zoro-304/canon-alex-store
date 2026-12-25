@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs_nav with context %}
+{% block title %}الشحن والتوصيل — أسعار وشركات الشحن لكل المحافظات | Canon Alex{% endblock %}
+{% block meta_description %}جدول أسعار الشحن من Canon Alex لكل محافظات مصر عبر أرامكس وبوبسطة والبريد المصري، مع الاستلام المجاني من فرع سموحة والشحن المجاني للطلبات فوق 5,000 ج.م.{% endblock %}
+{% block canonical %}{{ site_url }}{{ url_for('content.shipping') }}{% endblock %}
+
+{% block content %}
+<section class="page-head page-head-shipping">
+  <div class="container">
+    {{ breadcrumbs_nav(breadcrumbs) }}
+    <div class="page-head-row">
+      <div>
+        <span class="kicker">{{ icon('truck', size=16) }} الشحن والتوصيل</span>
+        <h1>نوصل طلبك لأي مكان في مصر</h1>
+        <p class="page-head-sub">اختار شركة الشحن المناسبة ليك، وتكلفة الشحن بتتحسب أوتوماتيك حسب المحافظة. {% if free_threshold %}والشحن <strong>مجاني</strong> للطلبات فوق {{ free_threshold|money }}!{% endif %}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-ship">
+  <div class="container">
+    <div class="ship-perks">
+      <div class="ship-perk">{{ icon('truck', size=26) }}<div><strong>3 شركات شحن</strong><span>أرامكس • بوبسطة • البريد المصري</span></div></div>
+      <div class="ship-perk">{{ icon('tag', size=26) }}<div><strong>شحن مجاني</strong><span>للطلبات فوق {{ free_threshold|money }}</span></div></div>
+      <div class="ship-perk">{{ icon('store', size=26) }}<div><strong>استلام مجاني</strong><span>من فرع سموحة خلال ساعات العمل</span></div></div>
+      <div class="ship-perk">{{ icon('package', size=26) }}<div><strong>تتبع الشحنة</strong><span>رقم تتبع وتحديثات من صفحة طلبك</span></div></div>
+    </div>
+
+    <div class="ship-carriers">
+      {% for c in carriers_meta %}
+      <div class="ship-carrier">
+        <span class="sc-ico">{{ icon('store' if c.key == 'pickup' else 'truck', size=24) }}</span>
+        <div><h3>{{ c.label }}</h3><p>{{ c.desc }}</p></div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="ship-table-wrap">
+      <div class="section-head">
+        <div>
+          <span class="kicker">جدول الأسعار</span>
+          <h2 class="section-title">تكلفة الشحن حسب المحافظة</h2>
+          <p class="section-sub">الأسعار بالجنيه المصري وتُحسب تلقائيًا في صفحة الدفع. الشحن مجاني إذا كان إجمالي الطلب {{ free_threshold|money }} أو أكثر.</p>
+        </div>
+      </div>
+      {% for zone, govs in zones.items() %}
+      <div class="zone-block">
+        <h3 class="zone-title">{{ icon('map-pin', size=18) }} {{ zone }} <small>{{ govs|length }} محافظة</small></h3>
+        <div class="table-scroll">
+          <table class="ship-table">
+            <thead>
+              <tr><th>المحافظة</th><th>أرامكس</th><th>بوبسطة</th><th>البريد المصري</th><th>المدة المتوقعة</th></tr>
+            </thead>
+            <tbody>
+              {% for g in govs %}
+              <tr>
+                <th>{{ g.name }}</th>
+                <td>{{ g.aramex_minor|money }}</td>
+                <td>{{ g.bosta_minor|money }}</td>
+                <td>{{ g.egypt_post_minor|money }}</td>
+                <td>{% if g.eta_max <= g.eta_min %}{{ g.eta_max }} أيام عمل{% else %}{{ g.eta_min }}–{{ g.eta_max }} أيام عمل{% endif %}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+      {% endfor %}
+      <p class="ship-note">{{ icon('info', size=16) }} المدة المتوقعة أيام عمل وقد تزيد يومًا في الظروف الاستثنائية أو الإجازات الرسمية. جدول الأسعار قابل للتحديث؛ القيمة النهائية دايمًا بتظهر في صفحة الدفع قبل التأكيد.</p>
+    </div>
+
+    <div class="ship-pickup">
+      <div class="sp-copy">
+        <span class="kicker">استلام مجاني</span>
+        <h2>استلم بنفسك من فرع سموحة</h2>
+        <p>اختار «استلام من الفرع» في صفحة الدفع، وجهّز طلبك للاستلام من {{ settings.store_address }} خلال ساعات العمل: {{ settings.store_hours }}. هيتواصل معاك فريقنا على الموبايل أول ما الطلب يكون جاهز.</p>
+        <a href="{{ settings.store_map_url }}" target="_blank" rel="noopener" class="btn btn-red">{{ icon('map-pin', size=18) }} الاتجاهات على خرائط Google</a>
+      </div>
+      <ul class="sp-steps">
+        <li><span>1</span><div><strong>اطلب واختار الاستلام من الفرع</strong><small>بدون أي رسوم شحن</small></div></li>
+        <li><span>2</span><div><strong>نجهّز طلبك ونتواصل معاك</strong><small>خلال ساعتين في ساعات العمل</small></div></li>
+        <li><span>3</span><div><strong>تعالى استلم وادفع</strong><small>كاش أو بطاقة في الفرع</small></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+{% endblock %}

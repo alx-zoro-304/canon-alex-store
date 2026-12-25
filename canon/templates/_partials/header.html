@@ -1,0 +1,126 @@
+{% set printers = (nav_tree|selectattr('slug', 'equalto', 'printers')|list|first) %}
+{% set inks = (nav_tree|selectattr('slug', 'equalto', 'inks')|list|first) %}
+{% set cartridges = (nav_tree|selectattr('slug', 'equalto', 'cartridges')|list|first) %}
+{% set spare = (nav_tree|selectattr('slug', 'equalto', 'spare-parts')|list|first) %}
+{% set newp = (nav_tree|selectattr('slug', 'equalto', 'new-printers')|list|first) %}
+{% set usedp = (nav_tree|selectattr('slug', 'equalto', 'used-printers')|list|first) %}
+{% set colorp = (nav_tree|selectattr('slug', 'equalto', 'color-printers')|list|first) %}
+{% set monop = (nav_tree|selectattr('slug', 'equalto', 'mono-printers')|list|first) %}
+{% set offersc = (nav_tree|selectattr('slug', 'equalto', 'offers')|list|first) %}
+
+<div class="topbar">
+  <div class="container topbar-inner">
+    <div class="topbar-msg">{{ icon('truck', size=16) }}<span>{{ settings.announcement or 'شحن لكل محافظات مصر • استلام من فرع سموحة' }}</span></div>
+    <div class="topbar-links">
+      <a href="{{ url_for('checkout.track') }}">{{ icon('package', size=15) }}<span>تتبع طلبك</span></a>
+      <a href="{{ url_for('shop.finder') }}">{{ icon('sparkles', size=15) }}<span>دليل الحبر</span></a>
+      <a href="tel:{{ settings.store_phone }}" class="topbar-phone">{{ icon('phone', size=15) }}<span dir="ltr">{{ settings.store_phone }}</span></a>
+    </div>
+  </div>
+</div>
+
+<header class="site-header" id="site-header">
+  <div class="header-main">
+    <div class="container header-inner">
+      <button class="icon-btn nav-toggle" type="button" data-menu-open aria-label="فتح القائمة" aria-controls="mobile-menu">{{ icon('menu', size=24) }}</button>
+      <a class="brand" href="{{ url_for('shop.home') }}" aria-label="Canon Alex — الصفحة الرئيسية">
+        <img src="{{ url_for('static', filename='brand/canon-alex-logo-transparent.png') }}" alt="Canon Alex" width="132" height="52">
+      </a>
+
+      <nav class="main-nav" aria-label="القائمة الرئيسية">
+        <ul class="nav-list">
+          <li><a class="nav-link{% if request.endpoint == 'shop.home' %} is-active{% endif %}" href="{{ url_for('shop.home') }}">الرئيسية</a></li>
+
+          <li class="has-mega">
+            <a class="nav-link{% if request.endpoint == 'shop.category' and category and category.slug in ['printers','new-printers','used-printers','color-printers','mono-printers','inkjet-printers','laser-bw-printers','laser-color-printers','all-in-one-printers'] %} is-active{% endif %}" href="{{ url_for('shop.category', slug='printers') }}">البرنترات {{ icon('chevron-down', size=15) }}</a>
+            <div class="mega" role="region" aria-label="قائمة البرنترات">
+              <div class="mega-grid">
+                <div class="mega-col">
+                  <div class="mega-title">برنترات Canon</div>
+                  <ul class="mega-links">
+                    {% if printers %}{% for ch in printers.children %}
+                    <li><a href="{{ url_for('shop.category', slug=ch.slug) }}"><span class="mega-ico">{{ icon(ch.icon, size=18) }}</span><span>{{ ch.name }}<small>{{ ch.product_count }} منتج</small></span></a></li>
+                    {% endfor %}{% endif %}
+                    <li><a class="mega-all" href="{{ url_for('shop.category', slug='printers') }}">كل البرنترات {{ icon('arrow-left', size=15) }}</a></li>
+                  </ul>
+                </div>
+                <div class="mega-col">
+                  <div class="mega-title">تسوق حسب الاحتياج</div>
+                  <ul class="mega-links mega-needs">
+                    <li><a href="{{ url_for('shop.category', slug='new-printers') }}"><span class="mega-ico accent-red">{{ icon('sparkles', size=18) }}</span><span>برنترات جديدة<small>أحدث موديلات Canon</small></span></a></li>
+                    <li><a href="{{ url_for('shop.category', slug='used-printers') }}"><span class="mega-ico accent-ink">{{ icon('badge-check', size=18) }}</span><span>استعمال خارج – كسر زيرو<small>ليزر بحالة ممتازة</small></span></a></li>
+                    <li><a href="{{ url_for('shop.category', slug='color-printers') }}"><span class="mega-ico accent-amber">{{ icon('palette', size=18) }}</span><span>برنترات ألوان<small>صور وتصاميم</small></span></a></li>
+                    <li><a href="{{ url_for('shop.category', slug='mono-printers') }}"><span class="mega-ico accent-teal">{{ icon('contrast', size=18) }}</span><span>أبيض وأسود<small>ليزر سريع للمستندات</small></span></a></li>
+                  </ul>
+                </div>
+                {% if mega_featured %}
+                <a class="mega-promo" href="{{ url_for('shop.product', slug=mega_featured.slug) }}">
+                  <span class="mega-promo-tag">الأكثر مبيعًا</span>
+                  <img src="{{ url_for('static', filename=mega_featured.image) }}" alt="{{ mega_featured.name }}" loading="lazy">
+                  <strong>{{ mega_featured.name }}</strong>
+                  <span class="mega-promo-desc">{{ mega_featured.short_desc|truncate(58, true, '…') }}</span>
+                  <span class="mega-promo-price">{{ mega_featured.price_minor|money }}</span>
+                </a>
+                {% endif %}
+              </div>
+            </div>
+          </li>
+
+          <li class="has-mega">
+            <a class="nav-link{% if request.endpoint == 'shop.category' and category and category.slug in ['inks','cartridges','spare-parts','original-inks','compatible-inks','ink-cartridges','laser-toners','printheads','maintenance-kits'] %} is-active{% endif %}" href="{{ url_for('shop.category', slug='inks') }}">الأحبار والخراطيش {{ icon('chevron-down', size=15) }}</a>
+            <div class="mega" role="region" aria-label="قائمة الأحبار والخراطيش">
+              <div class="mega-grid">
+                <div class="mega-col">
+                  <div class="mega-title">أحبار</div>
+                  <ul class="mega-links">
+                    {% if inks %}{% for ch in inks.children %}
+                    <li><a href="{{ url_for('shop.category', slug=ch.slug) }}"><span class="mega-ico">{{ icon(ch.icon, size=18) }}</span><span>{{ ch.name }}<small>{{ ch.product_count }} منتج</small></span></a></li>
+                    {% endfor %}{% endif %}
+                    <li><a class="mega-all" href="{{ url_for('shop.category', slug='inks') }}">كل الأحبار {{ icon('arrow-left', size=15) }}</a></li>
+                  </ul>
+                </div>
+                <div class="mega-col">
+                  <div class="mega-title">خراطيش</div>
+                  <ul class="mega-links">
+                    {% if cartridges %}{% for ch in cartridges.children %}
+                    <li><a href="{{ url_for('shop.category', slug=ch.slug) }}"><span class="mega-ico">{{ icon(ch.icon, size=18) }}</span><span>{{ ch.name }}<small>{{ ch.product_count }} منتج</small></span></a></li>
+                    {% endfor %}{% endif %}
+                    <li><a class="mega-all" href="{{ url_for('shop.category', slug='cartridges') }}">كل الخراطيش {{ icon('arrow-left', size=15) }}</a></li>
+                  </ul>
+                </div>
+                <div class="mega-col">
+                  <div class="mega-title">قطع الغيار والصيانة</div>
+                  <ul class="mega-links">
+                    {% if spare %}{% for ch in spare.children %}
+                    <li><a href="{{ url_for('shop.category', slug=ch.slug) }}"><span class="mega-ico">{{ icon(ch.icon, size=18) }}</span><span>{{ ch.name }}<small>{{ ch.product_count }} منتج</small></span></a></li>
+                    {% endfor %}{% endif %}
+                    <li><a class="mega-all" href="{{ url_for('shop.category', slug='spare-parts') }}">كل قطع الغيار {{ icon('arrow-left', size=15) }}</a></li>
+                  </ul>
+                </div>
+                <a class="mega-promo mega-promo-finder" href="{{ url_for('shop.finder') }}">
+                  <span class="mega-promo-tag mega-promo-tag-light">دليل الحبر الذكي</span>
+                  <span class="finder-orb">{{ icon('sparkles', size=26) }}</span>
+                  <strong>مش عارف حبر طابعتك؟</strong>
+                  <span class="mega-promo-desc">اختار موديل طابعتك وهنعرضلك الأحبار والخراطيش وقطع الغيار المتوافقة.</span>
+                  <span class="mega-promo-cta">افتح الدليل {{ icon('arrow-left', size=15) }}</span>
+                </a>
+              </div>
+            </div>
+          </li>
+
+          <li><a class="nav-link{% if request.endpoint == 'shop.offers' or (request.endpoint == 'shop.category' and category and category.slug == 'offers') %} is-active{% endif %}" href="{{ url_for('shop.offers') }}">العروض{% if offersc and offersc.product_count %}<span class="nav-dot"></span>{% endif %}</a></li>
+          <li><a class="nav-link{% if request.endpoint == 'shop.finder' %} is-active{% endif %}" href="{{ url_for('shop.finder') }}">دليل الحبر</a></li>
+          <li><a class="nav-link{% if request.endpoint == 'content.about' %} is-active{% endif %}" href="{{ url_for('content.about') }}">عن المتجر</a></li>
+          <li><a class="nav-link{% if request.endpoint == 'content.contact' %} is-active{% endif %}" href="{{ url_for('content.contact') }}">تواصل معنا</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" type="button" data-search-open aria-label="ابحث في المتجر" title="بحث">{{ icon('search', size=22) }}</button>
+        <a class="icon-btn hide-md" href="{{ url_for('shop.wishlist') }}" aria-label="قائمة المفضلة" title="المفضلة">{{ icon('heart', size=22) }}<span class="count-badge" data-wishlist-count hidden>0</span></a>
+        <a class="icon-btn hide-lg" href="{{ url_for('shop.compare') }}" aria-label="مقارنة المنتجات" title="المقارنة">{{ icon('compare', size=22) }}<span class="count-badge" data-compare-count hidden>0</span></a>
+        <button class="icon-btn cart-btn" type="button" data-cart-open aria-label="فتح سلة التسوق" title="السلة">{{ icon('cart', size=22) }}<span class="count-badge" data-cart-count {% if not cart_count %}hidden{% endif %}>{{ cart_count }}</span></button>
+      </div>
+    </div>
+  </div>
+</header>

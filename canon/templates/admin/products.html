@@ -1,0 +1,107 @@
+{% extends 'admin/base.html' %}
+{% block title %}المنتجات{% endblock %}
+{% block page_title %}المنتجات{% endblock %}
+{% block page_sub %}<p>{{ total }} منتج {{ 'مطابق' if q or cat or status else 'إجمالي' }} في الكتالوج.</p>{% endblock %}
+{% block topbar_actions %}
+<a href="{{ url_for('admin.product_new') }}" class="ad-btn ad-btn-red btn-sm">{{ icon('plus', size=16) }} إضافة منتج</a>
+{% endblock %}
+
+{% block content %}
+<section class="ad-card">
+  <form method="get" action="{{ url_for('admin.products') }}" class="ad-filters">
+    <div class="ad-field ad-field-grow">
+      <label for="pq">بحث</label>
+      <input type="search" id="pq" name="q" value="{{ q }}" placeholder="اسم المنتج أو الـ slug…">
+    </div>
+    <div class="ad-field">
+      <label for="pcat">القسم</label>
+      <select id="pcat" name="cat">
+        <option value="">كل الأقسام</option>
+        {% for c in cats %}<option value="{{ c.slug }}" {% if cat == c.slug %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="ad-field">
+      <label for="pstatus">الحالة</label>
+      <select id="pstatus" name="status">
+        <option value="">الكل</option>
+        <option value="active" {% if status == 'active' %}selected{% endif %}>نشط</option>
+        <option value="inactive" {% if status == 'inactive' %}selected{% endif %}>مخفي</option>
+        <option value="low" {% if status == 'low' %}selected{% endif %}>مخزون منخفض</option>
+      </select>
+    </div>
+    <div class="ad-filter-actions">
+      <button type="submit" class="ad-btn ad-btn-dark">{{ icon('filter', size=16) }} تصفية</button>
+      <a href="{{ url_for('admin.products') }}" class="ad-btn ad-btn-ghost">مسح</a>
+    </div>
+  </form>
+
+  {% if products %}
+  <div class="ad-table-wrap">
+    <table class="ad-table ad-table-products">
+      <thead>
+        <tr><th>المنتج</th><th>الأقسام</th><th>السعر</th><th>المخزون</th><th>الحالة</th><th>مميزات</th><th>إجراءات</th></tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+        <tr>
+          <td>
+            <div class="ad-prod-cell">
+              {% if p.image %}<img src="{{ url_for('static', filename=p.image) }}" alt="" width="52" height="52" loading="lazy">{% else %}<span class="ad-prod-ph">{{ icon('printer', size=22) }}</span>{% endif %}
+              <div>
+                <a href="{{ url_for('admin.product_edit', product_id=p.id) }}" class="ad-link"><strong>{{ p.name }}</strong></a>
+                <small class="ad-block" dir="ltr">{{ p.slug }}</small>
+              </div>
+            </div>
+          </td>
+          <td>
+            {% for cn in p.cats %}<span class="ad-chip">{{ cn }}</span>{% endfor %}
+          </td>
+          <td>
+            <strong>{{ p.price_minor|money }}</strong>
+            {% if p.compare_at_minor %}<small class="ad-block ad-strike">{{ p.compare_at_minor|money }}</small>{% endif %}
+          </td>
+          <td>
+            {% if p.stock_quantity <= 0 %}<span class="ad-badge ad-badge-red">نفد المخزون</span>
+            {% elif p.stock_quantity <= 5 %}<span class="ad-badge ad-badge-amber">باقي {{ p.stock_quantity }}</span>
+            {% else %}<span class="ad-badge ad-badge-green">{{ p.stock_quantity }} متاح</span>{% endif %}
+          </td>
+          <td>
+            {% if p.is_active %}<span class="ad-badge ad-badge-green">نشط</span>{% else %}<span class="ad-badge ad-badge-gray">مخفي</span>{% endif %}
+            <small class="ad-block">{{ CONDITIONS.get(p.condition, p.condition) }}</small>
+          </td>
+          <td class="ad-flags-cell">
+            {% if p.is_featured %}<span class="ad-badge ad-badge-blue">مميز</span>{% endif %}
+            {% if p.is_best_seller %}<span class="ad-badge ad-badge-amber">الأكثر بيعًا</span>{% endif %}
+            {% if p.is_new_arrival %}<span class="ad-badge ad-badge-violet">جديد</span>{% endif %}
+          </td>
+          <td>
+            <div class="ad-row-actions">
+              <a href="{{ url_for('admin.product_edit', product_id=p.id) }}" class="ad-icon-btn" title="تعديل" aria-label="تعديل {{ p.name }}">{{ icon('edit', size=16) }}</a>
+              <a href="{{ url_for('shop.product', slug=p.slug) }}" target="_blank" rel="noopener" class="ad-icon-btn" title="عرض في المتجر" aria-label="عرض {{ p.name }}">{{ icon('eye', size=16) }}</a>
+              <form method="post" action="{{ url_for('admin.product_delete', product_id=p.id) }}" data-confirm="حذف المنتج «{{ p.name }}» نهائيًا؟">
+                <input type="hidden" name="_csrf" value="{{ csrf }}">
+                <button type="submit" class="ad-icon-btn ad-icon-btn-danger" title="حذف" aria-label="حذف {{ p.name }}">{{ icon('trash', size=16) }}</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% if pages > 1 %}
+  <nav class="ad-pagination" aria-label="تصفح الصفحات">
+    {% if page > 1 %}<a href="{{ url_for('admin.products', page=page-1, q=q or None, cat=cat or None, status=status or None) }}" class="ad-page-btn">السابق</a>{% endif %}
+    {% for n in range(1, pages + 1) %}
+      {% if n == page %}<span class="ad-page-num is-current">{{ n }}</span>
+      {% elif n == 1 or n == pages or (n >= page - 2 and n <= page + 2) %}<a href="{{ url_for('admin.products', page=n, q=q or None, cat=cat or None, status=status or None) }}" class="ad-page-num">{{ n }}</a>
+      {% elif n == page - 3 or n == page + 3 %}<span class="ad-page-dots">…</span>{% endif %}
+    {% endfor %}
+    {% if page < pages %}<a href="{{ url_for('admin.products', page=page+1, q=q or None, cat=cat or None, status=status or None) }}" class="ad-page-btn">التالي</a>{% endif %}
+  </nav>
+  {% endif %}
+  {% else %}
+  <div class="ad-empty">{{ icon('printer', size=36) }}<h3>لا توجد منتجات مطابقة</h3><p>جرّب تغيير الفلاتر أو أضف منتجًا جديدًا.</p><a href="{{ url_for('admin.product_new') }}" class="ad-btn ad-btn-red">{{ icon('plus', size=16) }} إضافة منتج</a></div>
+  {% endif %}
+</section>
+{% endblock %}

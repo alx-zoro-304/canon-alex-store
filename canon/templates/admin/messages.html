@@ -1,0 +1,57 @@
+{% extends 'admin/base.html' %}
+{% block title %}الرسائل{% endblock %}
+{% block page_title %}رسائل العملاء{% endblock %}
+{% block page_sub %}<p>{{ messages|selectattr('is_read', 'equalto', 0)|list|length }} رسالة غير مقروءة من إجمالي {{ messages|length }}.</p>{% endblock %}
+
+{% block content %}
+{% if messages %}
+<div class="ad-messages">
+  {% for m in messages %}
+  <article class="ad-msg-card {% if not m.is_read %}is-unread{% endif %}" id="msg-{{ m.id }}">
+    <header class="ad-msg-top">
+      <div class="ad-msg-from">
+        <span class="ad-avatar ad-avatar-sm">{{ m.name[:1]|upper }}</span>
+        <div>
+          <strong>{{ m.name }}</strong>
+          <small>{{ m.created_at|dt_ar }}</small>
+        </div>
+      </div>
+      <div class="ad-msg-badges">
+        {% if not m.is_read %}<span class="ad-badge ad-badge-amber">جديدة</span>{% else %}<span class="ad-badge ad-badge-gray">مقروءة</span>{% endif %}
+        <span class="ad-badge ad-badge-blue">{{ m.subject or 'استفسار عام' }}</span>
+      </div>
+    </header>
+    <p class="ad-msg-body">{{ m.body }}</p>
+    <footer class="ad-msg-foot">
+      <div class="ad-msg-contact">
+        {% if m.phone %}<a href="tel:{{ m.phone }}" class="ad-contact-chip">{{ icon('phone', size=15) }} <span dir="ltr">{{ m.phone|phone_ar }}</span></a>
+        <a href="https://wa.me/2{{ m.phone }}" target="_blank" rel="noopener" class="ad-contact-chip ad-contact-wa">{{ icon('whatsapp', size=15) }} واتساب</a>{% endif %}
+        {% if m.email %}<a href="mailto:{{ m.email }}?subject=رد على: {{ m.subject }}" class="ad-contact-chip">{{ icon('mail', size=15) }} <span dir="ltr">{{ m.email }}</span></a>{% endif %}
+      </div>
+      <div class="ad-msg-actions">
+        {% if m.is_read %}
+        <form method="post" action="{{ url_for('admin.message_action', msg_id=m.id, action='unread') }}">
+          <input type="hidden" name="_csrf" value="{{ csrf }}">
+          <button type="submit" class="ad-btn ad-btn-ghost ad-btn-sm">{{ icon('mail', size=15) }} تعليم كغير مقروءة</button>
+        </form>
+        {% else %}
+        <form method="post" action="{{ url_for('admin.message_action', msg_id=m.id, action='read') }}">
+          <input type="hidden" name="_csrf" value="{{ csrf }}">
+          <button type="submit" class="ad-btn ad-btn-dark ad-btn-sm">{{ icon('check', size=15) }} تعليم كمقروءة</button>
+        </form>
+        {% endif %}
+        <form method="post" action="{{ url_for('admin.message_action', msg_id=m.id, action='delete') }}" data-confirm="حذف الرسالة نهائيًا؟">
+          <input type="hidden" name="_csrf" value="{{ csrf }}">
+          <button type="submit" class="ad-btn ad-btn-danger-ghost ad-btn-sm">{{ icon('trash', size=15) }} حذف</button>
+        </form>
+      </div>
+    </footer>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<section class="ad-card">
+  <div class="ad-empty">{{ icon('message', size=36) }}<h3>لا توجد رسائل</h3><p>الرسائل اللي العملاء يرسلوها من صفحة «تواصل معنا» هتظهر هنا.</p></div>
+</section>
+{% endif %}
+{% endblock %}

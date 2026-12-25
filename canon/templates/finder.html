@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import product_card, breadcrumbs_nav, stars, empty_state with context %}
+{% block title %}دليل الحبر والخراطيش الذكي — اختار موديل طابعتك | Canon Alex{% endblock %}
+{% block meta_description %}مش عارف حبر طابعتك؟ اختار موديل Canon PIXMA أو i-SENSYS من دليل الحبر الذكي وهيظهرلك كل الأحبار والخراطيش وقطع الغيار المتوافقة مع طابعتك.{% endblock %}
+{% block canonical %}{{ site_url }}{{ url_for('shop.finder') }}{% endblock %}
+
+{% block content %}
+<section class="page-head page-head-finder">
+  <div class="container">
+    {{ breadcrumbs_nav(breadcrumbs) }}
+    <div class="finder-hero">
+      <div>
+        <span class="eyebrow eyebrow-light">{{ icon('sparkles', size=16) }} Ink & Toner Finder</span>
+        <h1>دليل الحبر والخراطيش الذكي</h1>
+        <p>اختار موديل طابعتك من القائمة، وهيظهرلك فورًا كل الأحبار والخراطيش وقطع الصيانة المتوافقة — أصلية ومتوافقة، بأسعار محدثة.</p>
+      </div>
+      <div class="finder-steps-mini">
+        <div><span>1</span><strong>اختار الموديل</strong><small>{{ models_total }}+ موديل مدعوم</small></div>
+        <div><span>2</span><strong>شوف المتوافق</strong><small>أحبار وخراطيش وقطع غيار</small></div>
+        <div><span>3</span><strong>اطلب بثقة</strong><small>شحن لكل مصر أو استلام من الفرع</small></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-finder">
+  <div class="container finder-layout">
+    {# ---------------- Model picker ---------------- #}
+    <aside class="finder-side">
+      <div class="finder-picker">
+        <div class="finder-picker-head">
+          <h2>{{ icon('printer', size=19) }} طابعتك إيه؟</h2>
+          <div class="finder-search">
+            {{ icon('search', size=18) }}
+            <input type="search" placeholder="اكتب موديل الطابعة… مثال: G3410 أو MF275" aria-label="ابحث عن موديل طابعتك" data-model-search>
+          </div>
+        </div>
+        <div class="finder-groups" data-model-groups>
+          {% for g in groups %}
+          <div class="finder-group" id="series-{{ loop.index }}" data-series="{{ g.series }}">
+            <h3 class="finder-series">{{ g.series }} <small>{{ g.models|length }} موديل</small></h3>
+            <div class="finder-models">
+              {% for m in g.models %}
+              <a class="finder-model {% if selected and selected.key == m.key %}is-active{% endif %}"
+                 href="{{ url_for('shop.finder', model=m.key) }}#results"
+                 data-model-name="{{ m.name|lower }}" data-model-series="{{ g.series|lower }}">
+                <span class="fm-name">{{ m.name }}</span>
+                {% if m.in_store %}<span class="fm-tag">متوفر في المتجر</span>{% endif %}
+                {% if selected and selected.key == m.key %}<span class="fm-check">{{ icon('check', size=15) }}</span>{% endif %}
+              </a>
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+          <div class="finder-noresult" data-model-empty hidden>
+            <p>مش لاقي موديل طابعتك؟</p>
+            <a href="{{ wa_link }}" target="_blank" rel="noopener" class="btn btn-wa btn-sm btn-block">{{ icon('whatsapp', size=17) }} ابعتلنا الموديل على واتساب</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    {# ---------------- Results ---------------- #}
+    <div class="finder-main" id="results">
+      {% if selected %}
+      <div class="finder-result-head">
+        <div class="frh-copy">
+          <span class="kicker">{{ selected.series }}</span>
+          <h2>المتوافق مع {{ selected.name }}</h2>
+          <p>{% if products %}لقينا <strong>{{ products|length }}</strong> {{ 'منتج متوافق' if products|length > 2 else 'منتج متوافق' }} مع طابعتك. {% else %}لسه مفيش منتجات مسجلة لطابعتك في المتجر — ابعتلنا على واتساب ونجبهالك.{% endif %}</p>
+        </div>
+        <div class="frh-actions">
+          {% if printer_product %}<a href="{{ url_for('shop.product', slug=printer_product.slug) }}" class="btn btn-ink">تصفح الطابعة {{ icon('arrow-left', size=17) }}</a>{% endif %}
+          <a href="{{ url_for('shop.finder') }}" class="btn btn-ghost">تغيير الموديل</a>
+        </div>
+      </div>
+
+      {% if products %}
+      <div class="products-grid products-grid-3">
+        {% for p in products %}{{ product_card(p) }}{% endfor %}
+      </div>
+      {% else %}
+      {{ empty_state('droplet', 'لسه مفيش أحبار مسجلة للموديل ده', 'ابعتلنا موديل طابعتك على واتساب وهنقولك على الحبر والخراطيش المتوافقة والمتاحة.', wa_link, 'تواصل على واتساب') }}
+      {% endif %}
+
+      <div class="finder-help">
+        <div>{{ icon('info', size=22) }}<div><strong>ملحوظة مهمة</strong><p>استخدام حبر غير مناسب قد يضر برأس الطباعة (Print Head). لو مش متأكد من الموديل، ابعتلنا صورة ملصق الطابعة على واتساب وهنساعدك.</p></div></div>
+        <a href="{{ wa_link }}" target="_blank" rel="noopener" class="btn btn-wa">{{ icon('whatsapp', size=18) }} اسأل فريق الدعم</a>
+      </div>
+
+      {% else %}
+      <div class="finder-welcome">
+        <div class="fw-card">
+          <h2>ابدأ باختيار الموديل</h2>
+          <p>حدد موديل طابعتك من القائمة على الجانب (أو ابحث عنه)، وهنعرضلك كل الأحبار والخراطيش وقطع الصيانة المتوافقة معاه. الدليل بيغطي سلاسل PIXMA G و GX و TS و iP و MG وسلاسل i-SENSYS LBP و MF.</p>
+          <div class="fw-quick">
+            <span>الموديلات الأكثر بحثًا:</span>
+            {% for m in quick_models %}
+            <a href="{{ url_for('shop.finder', model=m.key) }}#results" class="quick-model">{{ m.name }}</a>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="fw-series">
+          {% for g in groups %}
+          <a href="#series-{{ loop.index }}" class="fw-series-card" data-series-jump>
+            <span class="fws-ico">{{ icon('printer', size=22) }}</span>
+            <div><strong>{{ g.series }}</strong><small>{{ g.models|length }} موديل مدعوم</small></div>
+            {{ icon('arrow-left', size=18) }}
+          </a>
+          {% endfor %}
+        </div>
+        <div class="finder-help">
+          <div>{{ icon('headphones', size=22) }}<div><strong>مش لاقي موديل طابعتك في القائمة؟</strong><p>ابعتلنا اسم الموديل أو صورة الطابعة على واتساب وفريقنا هيرد عليك بالحبر المناسب والمتوفر.</p></div></div>
+          <a href="{{ wa_link }}" target="_blank" rel="noopener" class="btn btn-wa">{{ icon('whatsapp', size=18) }} اسأل على واتساب</a>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

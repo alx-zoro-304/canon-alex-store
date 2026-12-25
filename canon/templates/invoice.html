@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}فاتورة الطلب {{ order.order_number }} | Canon Alex{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block canonical %}{{ site_url }}{{ request.path }}{% endblock %}
+{% block body_class %}invoice-body{% endblock %}
+
+{% block content %}
+{% set pm_label = {'card': 'بطاقة ائتمان / خصم', 'wallet': 'محفظة إلكترونية', 'instapay': 'إنستاباي / تحويل بنكي', 'cod': 'الدفع عند الاستلام'}.get(order.payment_method, order.payment_method) %}
+<section class="section section-invoice">
+  <div class="container invoice-wrap">
+    <div class="invoice-toolbar no-print">
+      <a href="{{ url_for('admin.order_detail', order_id=order.id) if admin else url_for('checkout.order_detail', order_number=order.order_number, token=order.access_token) }}" class="btn btn-ghost">{{ icon('arrow-right', size=17) }} رجوع للطلب</a>
+      <button type="button" class="btn btn-red" onclick="window.print()">{{ icon('download', size=18) }} طباعة / حفظ PDF</button>
+    </div>
+
+    <article class="invoice" id="invoice">
+      <header class="invoice-head">
+        <div class="inv-brand">
+          <img src="{{ url_for('static', filename='brand/canon-alex-logo.png') }}" alt="Canon Alex" width="190" height="74">
+          <div>
+            <strong>Canon Alex</strong>
+            <p>{{ settings.store_address }}</p>
+            <p dir="ltr">{{ settings.store_phone }} • {{ settings.store_landline }}</p>
+          </div>
+        </div>
+        <div class="inv-title">
+          <h1>فاتورة مبيعات</h1>
+          <table>
+            <tr><th>رقم الفاتورة</th><td dir="ltr">INV-{{ order.order_number }}</td></tr>
+            <tr><th>رقم الطلب</th><td dir="ltr">{{ order.order_number }}</td></tr>
+            <tr><th>التاريخ</th><td>{{ order.created_at|dt_ar }}</td></tr>
+            <tr><th>حالة الدفع</th><td><strong>{{ PAYMENT_STATUSES.get(order.payment_status, order.payment_status) }}</strong></td></tr>
+          </table>
+        </div>
+      </header>
+
+      <section class="invoice-parties">
+        <div>
+          <h3>فاتورة إلى</h3>
+          <p><strong>{{ order.customer_name }}</strong></p>
+          <p dir="ltr">{{ order.phone|phone_ar }}</p>
+          {% if order.email %}<p dir="ltr">{{ order.email }}</p>{% endif %}
+        </div>
+        <div>
+          <h3>التوصيل</h3>
+          {% if order.shipping_provider == 'pickup' %}
+          <p><strong>استلام من الفرع</strong></p>
+          <p>{{ settings.store_address }}</p>
+          {% else %}
+          <p><strong>{{ CARRIERS[order.shipping_provider].label if order.shipping_provider in CARRIERS else order.shipping_provider }}</strong></p>
+          <p>{{ order.governorate }} — {{ order.city }}</p>
+          <p>{{ order.address }}</p>
+          <p>المدة المتوقعة: {{ order.shipping_eta }}</p>
+          {% endif %}
+        </div>
+        <div>
+          <h3>الدفع</h3>
+          <p>{{ pm_label }}</p>
+          {% if order.payment_ref %}<p>مرجع: <span dir="ltr">{{ order.payment_ref }}</span></p>{% endif %}
+          {% if order.coupon_code %}<p>كوبون: {{ order.coupon_code }}</p>{% endif %}
+        </div>
+      </section>
+
+      <table class="invoice-table">
+        <thead>
+          <tr><th>#</th><th>المنتج</th><th>سعر الوحدة</th><th>الكمية</th><th>الإجمالي</th></tr>
+        </thead>
+        <tbody>
+          {% for it in order['items'] %}
+          <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ it.name }}</strong></td>
+            <td>{{ it.unit_price_minor|money }}</td>
+            <td>{{ it.qty }}</td>
+            <td>{{ it.line_total_minor|money }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+
+      <div class="invoice-totals">
+        <table>
+          <tr><th>الإجمالي الفرعي</th><td>{{ order.subtotal_minor|money }}</td></tr>
+          {% if order.discount_minor %}<tr><th>خصم {% if order.coupon_code %}({{ order.coupon_code }}){% endif %}</th><td>− {{ order.discount_minor|money }}</td></tr>{% endif %}
+          <tr><th>الشحن</th><td>{% if order.shipping_minor %}{{ order.shipping_minor|money }}{% else %}مجاني{% endif %}</td></tr>
+          {% if order.cod_fee_minor %}<tr><th>رسوم الدفع عند الاستلام</th><td>{{ order.cod_fee_minor|money }}</td></tr>{% endif %}
+          <tr class="inv-grand"><th>الإجمالي المطلوب</th><td>{{ order.total_minor|money }}</td></tr>
+        </table>
+      </div>
+
+      {% if order.notes %}
+      <div class="invoice-notes"><h3>ملاحظات</h3><p>{{ order.notes }}</p></div>
+      {% endif %}
+
+      <footer class="invoice-foot">
+        <p>شكرًا لتسوقك من Canon Alex — فرع سموحة، الإسكندرية.</p>
+        <p class="muted">الأسعار بالجنيه المصري شاملة الضريبة. الفاتورة إلكترونية ولا تحتاج ختمًا. للاستفسار: {{ settings.store_phone }} — واتساب: {{ settings.store_whatsapp }}</p>
+        <p class="muted">Canon و PIXMA و i-SENSYS علامات مسجلة لشركة Canon Inc. — Canon Alex متجر بيع منتجات وملحقات Canon.</p>
+      </footer>
+    </article>
+  </div>
+</section>
+{% endblock %}

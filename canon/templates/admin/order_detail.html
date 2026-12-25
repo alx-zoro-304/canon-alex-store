@@ -1,0 +1,274 @@
+{% extends 'admin/base.html' %}
+{% block title %}طلب {{ order.order_number }}{% endblock %}
+{% block page_title %}تفاصيل الطلب <span class="ad-title-ltr" dir="ltr">{{ order.order_number }}</span>{% endblock %}
+{% block page_sub %}
+<p>
+  <span class="ad-badge ad-badge-{{ {'pending': 'amber', 'confirmed': 'blue', 'processing': 'blue', 'shipped': 'violet', 'delivered': 'green', 'cancelled': 'red'}.get(order.order_status, 'gray') }}">{{ ORDER_STATUSES.get(order.order_status, order.order_status) }}</span>
+  <span class="ad-badge ad-badge-{{ {'paid': 'green', 'pending': 'amber', 'failed': 'red', 'refunded': 'blue'}.get(order.payment_status, 'gray') }}">{{ PAYMENT_STATUSES.get(order.payment_status, order.payment_status) }}</span>
+  <span class="ad-muted">أُنشئ في {{ order.created_at|dt_ar }} • آخر تحديث {{ order.updated_at|dt_ar }}</span>
+</p>
+{% endblock %}
+{% block topbar_actions %}
+<a href="{{ url_for('admin.order_invoice', order_id=order.id) }}" target="_blank" rel="noopener" class="ad-btn ad-btn-outline ad-btn-sm">{{ icon('download', size=16) }} الفاتورة</a>
+<a href="{{ url_for('checkout.order_detail', order_number=order.order_number, token=order.access_token) }}" target="_blank" rel="noopener" class="ad-btn ad-btn-outline ad-btn-sm">{{ icon('eye', size=16) }} صفحة العميل</a>
+<a href="{{ url_for('admin.orders') }}" class="ad-btn ad-btn-ghost ad-btn-sm">{{ icon('arrow-right', size=16) }} كل الطلبات</a>
+{% endblock %}
+
+{% block content %}
+{% set pm_label = {'card': 'بطاقة ائتمان / خصم', 'wallet': 'محفظة إلكترونية', 'instapay': 'إنستاباي / تحويل بنكي', 'cod': 'الدفع عند الاستلام'}.get(order.payment_method, order.payment_method) %}
+{% set cancelled = order.order_status == 'cancelled' %}
+
+<div class="ad-order-grid">
+  <div class="ad-order-main">
+    {# ---------------- Items & totals ---------------- #}
+    <section class="ad-card">
+      <div class="ad-card-head">
+        <h2>{{ icon('package', size=19) }} منتجات الطلب ({{ order['items']|sum(attribute='qty') }} قطعة)</h2>
+      </div>
+      <div class="ad-table-wrap">
+        <table class="ad-table">
+          <thead><tr><th>المنتج</th><th>سعر الوحدة</th><th>الكمية</th><th>الإجمالي</th></tr></thead>
+          <tbody>
+            {% for it in order['items'] %}
+            <tr>
+              <td>
+                <div class="ad-prod-cell">
+                  {% if it.image %}<img src="{{ url_for('static', filename=it.image) }}" alt="" width="44" height="44" loading="lazy">{% endif %}
+                  <div><a href="{{ url_for('shop.product', slug=it.slug) }}" target="_blank" rel="noopener" class="ad-link">{{ it.name }}</a><small class="ad-block" dir="ltr">{{ it.slug }}</small></div>
+                </div>
+              </td>
+              <td>{{ it.unit_price_minor|money }}</td>
+              <td>{{ it.qty }}</td>
+              <td><strong>{{ it.line_total_minor|money }}</strong></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div class="ad-totals">
+        <div><span>الإجمالي الفرعي</span><strong>{{ order.subtotal_minor|money }}</strong></div>
+        {% if order.discount_minor %}<div class="ad-discount"><span>خصم كوبون {% if order.coupon_code %}<code>{{ order.coupon_code }}</code>{% endif %}</span><strong>− {{ order.discount_minor|money }}</strong></div>{% endif %}
+        <div><span>الشحن ({{ CARRIERS[order.shipping_provider].label if order.shipping_provider in CARRIERS else order.shipping_provider }})</span><strong>{% if order.shipping_minor %}{{ order.shipping_minor|money }}{% else %}مجاني{% endif %}</strong></div>
+        {% if order.cod_fee_minor %}<div><span>رسوم الدفع عند الاستلام</span><strong>{{ order.cod_fee_minor|money }}</strong></div>{% endif %}
+        <div class="ad-grand"><span>الإجمالي</span><strong>{{ order.total_minor|money }}</strong></div>
+      </div>
+    </section>
+
+    {# ---------------- Customer & shipping ---------------- #}
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('user', size=19) }} بيانات العميل والتوصيل</h2></div>
+      <div class="ad-info-grid">
+        <dl class="ad-dl">
+          <dt>الاسم</dt><dd>{{ order.customer_name }}</dd>
+          <dt>الموبايل</dt><dd><a href="tel:{{ order.phone }}" dir="ltr" class="ad-link">{{ order.phone|phone_ar }}</a> <a href="https://wa.me/2{{ order.phone }}" target="_blank" rel="noopener" class="ad-wa-link">{{ icon('whatsapp', size=15) }} واتساب</a></dd>
+          <dt>البريد</dt><dd>{% if order.email %}<a href="mailto:{{ order.email }}" dir="ltr" class="ad-link">{{ order.email }}</a>{% else %}—{% endif %}</dd>
+          <dt>المحافظة</dt><dd>{{ order.governorate or '—' }}</dd>
+          <dt>المدينة / المنطقة</dt><dd>{{ order.city or '—' }}</dd>
+          <dt>العنوان</dt><dd>{{ order.address or '—' }}</dd>
+          <dt>ملاحظات العميل</dt><dd>{{ order.notes or '—' }}</dd>
+        </dl>
+        <dl class="ad-dl">
+          <dt>طريقة الاستلام</dt><dd>{% if order.shipping_provider == 'pickup' %}استلام من فرع سموحة{% else %}{{ CARRIERS[order.shipping_provider].label if order.shipping_provider in CARRIERS else order.shipping_provider }}{% endif %}</dd>
+          <dt>المدة المتوقعة</dt><dd>{{ order.shipping_eta or '—' }}</dd>
+          <dt>رقم التتبع</dt><dd>{% if order.tracking_number %}<strong dir="ltr">{{ order.tracking_number }}</strong> <small class="ad-muted">{{ order.carrier }}</small>{% else %}—{% endif %}</dd>
+          <dt>رابط التتبع</dt><dd>{% if order.tracking_url %}<a href="{{ order.tracking_url }}" target="_blank" rel="noopener" class="ad-link" dir="ltr">فتح رابط التتبع {{ icon('external', size=13) }}</a>{% else %}—{% endif %}</dd>
+          <dt>طريقة الدفع</dt><dd>{{ pm_label }}</dd>
+          <dt>بوابة الدفع</dt><dd>{{ {'paymob': 'Paymob (حية)', 'demo': 'بوابة تجريبية (Demo)', 'manual': 'تأكيد يدوي', 'cod': 'الدفع عند الاستلام'}.get(order.payment_provider, order.payment_provider) }}</dd>
+          <dt>مرجع الدفع</dt><dd dir="ltr">{{ order.payment_ref or '—' }}</dd>
+          {% if order.wallet_phone %}<dt>رقم المحفظة</dt><dd dir="ltr">{{ order.wallet_phone }}</dd>{% endif %}
+        </dl>
+      </div>
+    </section>
+
+    {# ---------------- Timeline ---------------- #}
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('clock', size=19) }} سجل الطلب والتحديثات</h2></div>
+      <ol class="ad-timeline">
+        {% for ev in order['events']|reverse %}
+        <li class="ad-tl-{{ ev.kind }} ad-tl-{{ ev.status }}">
+          <span class="ad-tl-dot"></span>
+          <div>
+            <div class="ad-tl-head">
+              <strong>{% if ev.kind == 'shipping' %}{% set sh_ns = namespace(label='') %}{% for k, v in SHIPPING_EVENTS %}{% if k == ev.status %}{% set sh_ns.label = v %}{% endif %}{% endfor %}{{ sh_ns.label or 'تحديث شحن' }}{% elif ev.kind == 'payment' %}تحديث دفع{% else %}{{ ORDER_STATUSES.get(ev.status, ev.status) }}{% endif %}</strong>
+              <span class="ad-badge ad-badge-gray">{{ {'order': 'طلب', 'payment': 'دفع', 'shipping': 'شحن'}.get(ev.kind, ev.kind) }}</span>
+              <small>{{ ev.created_at|dt_ar }}</small>
+            </div>
+            {% if ev.note %}<p>{{ ev.note }}</p>{% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+
+    {# ---------------- Transactions ---------------- #}
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('card', size=19) }} عمليات الدفع (Payment Transactions)</h2></div>
+      {% if order['transactions'] %}
+      <div class="ad-table-wrap">
+        <table class="ad-table">
+          <thead><tr><th>#</th><th>المزود</th><th>المرجع</th><th>المبلغ</th><th>الطريقة</th><th>الحالة</th><th>التاريخ</th></tr></thead>
+          <tbody>
+            {% for tx in order['transactions'] %}
+            <tr>
+              <td>{{ tx.id }}</td>
+              <td>{{ tx.provider }}</td>
+              <td dir="ltr">{{ tx.provider_ref or '—' }}</td>
+              <td>{{ tx.amount_minor|money }}</td>
+              <td>{{ tx.method }}</td>
+              <td><span class="ad-badge ad-badge-{{ {'success': 'green', 'failed': 'red', 'pending': 'amber'}.get(tx.status, 'gray') }}">{{ {'success': 'ناجحة', 'failed': 'فاشلة', 'pending': 'قيد الانتظار'}.get(tx.status, tx.status) }}</span></td>
+              <td>{{ tx.created_at|dt_ar }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="ad-muted ad-mb0">لا توجد عمليات دفع مسجلة لهذا الطلب بعد.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  {# ================= Side actions ================= #}
+  <aside class="ad-order-side">
+    {# ---- Status ---- #}
+    {% if not cancelled %}
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('sliders', size=18) }} تحديث حالة الطلب</h2></div>
+      <form method="post" action="{{ url_for('admin.order_status', order_id=order.id) }}" class="ad-form-stack">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <div class="ad-field">
+          <label for="new-status">الحالة الجديدة</label>
+          <select id="new-status" name="status">
+            {% for k, v in ORDER_STATUSES.items() %}<option value="{{ k }}" {% if k == order.order_status %}selected{% endif %}>{{ v }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="ad-field">
+          <label for="status-note">ملاحظة (اختياري)</label>
+          <input type="text" id="status-note" name="note" placeholder="مثال: تم تأكيد الطلب هاتفيًا" maxlength="200">
+        </div>
+        <button type="submit" class="ad-btn ad-btn-dark ad-btn-block">حفظ الحالة</button>
+      </form>
+    </section>
+
+    {# ---- Payment ---- #}
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('cash', size=18) }} حالة الدفع</h2></div>
+      {% if order.payment_status == 'paid' %}
+      <div class="ad-alert ad-alert-success">{{ icon('check', size=17) }} <div><strong>الطلب مدفوع</strong><span dir="ltr">{{ order.payment_ref }}</span></div></div>
+      {% elif order.payment_status == 'refunded' %}
+      <div class="ad-alert ad-alert-info">{{ icon('info', size=17) }} تم استرداد المبلغ.</div>
+      {% else %}
+      <p class="ad-muted">{% if order.payment_method == 'instapay' %}راجع التحويل البنكي / إشعار إنستاباي ثم أكد استلام المبلغ.{% elif order.payment_method == 'cod' %}استلم المبلغ نقدًا من العميل (عند التسليم أو الاستلام من الفرع).{% else %}لم يتم تأكيد الدفع الإلكتروني بعد — لو وصلك إشعار من البوابة تقدر تأكده يدويًا.{% endif %}</p>
+      <form method="post" action="{{ url_for('admin.order_mark_paid', order_id=order.id) }}" class="ad-form-stack" data-confirm="تسجيل الطلب كمدفوع وتأكيده؟">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <div class="ad-field">
+          <label for="pay-ref">مرجع العملية (اختياري)</label>
+          <input type="text" id="pay-ref" name="ref" placeholder="مثال: INSTAPAY-123456" maxlength="80">
+        </div>
+        <button type="submit" class="ad-btn ad-btn-green ad-btn-block">{{ icon('check', size=17) }} تسجيل الدفع وتأكيد الطلب</button>
+      </form>
+      {% endif %}
+    </section>
+
+    {# ---- Shipment ---- #}
+    {% if order.shipping_provider != 'pickup' %}
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('truck', size=18) }} إنشاء شحنة</h2></div>
+      <form method="post" action="{{ url_for('admin.order_ship', order_id=order.id) }}" class="ad-form-stack">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <div class="ad-field">
+          <label for="ship-provider">شركة الشحن</label>
+          <select id="ship-provider" name="provider">
+            {% for k, c in CARRIERS.items() if k != 'pickup' %}
+            <option value="{{ k }}" {% if k == order.shipping_provider %}selected{% endif %}>{{ c.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <label class="ad-check"><input type="checkbox" name="simulate" value="1" {% if not (settings.get('bosta_enabled') == '1' and settings.get('bosta_api_key')) and not (settings.get('aramex_enabled') == '1' and settings.get('aramex_username')) %}checked{% endif %}><span>محاكاة الشحنة (Simulated) — بدون استدعاء API حقيقي</span></label>
+        <p class="ad-hint">{{ icon('info', size=14) }} من غير المفاتيح الحقيقية في الإعدادات، هيتم إنشاء رقم تتبع تجريبي تلقائيًا لتجربة الدورة كاملة. البريد المصري: أنشئ الشحنة ثم سجّل رقم التتبع الفعلي يدويًا بالأسفل.</p>
+        <button type="submit" class="ad-btn ad-btn-red ad-btn-block">{{ icon('truck', size=17) }} إنشاء الشحنة</button>
+      </form>
+      {% if order.tracking_number %}
+      <div class="ad-ship-current">
+        <small>الشحنة الحالية</small>
+        <strong dir="ltr">{{ order.tracking_number }}</strong>
+        <span>{{ order.carrier }}</span>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('package', size=18) }} تحديث التتبع يدويًا</h2></div>
+      <form method="post" action="{{ url_for('admin.order_tracking', order_id=order.id) }}" class="ad-form-stack">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <div class="ad-field">
+          <label for="tr-provider">الناقل</label>
+          <select id="tr-provider" name="provider">
+            <option value="">— اختياري —</option>
+            {% for k, c in CARRIERS.items() if k != 'pickup' %}<option value="{{ k }}" {% if k == order.shipping_provider %}selected{% endif %}>{{ c.label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="ad-field">
+          <label for="tr-number">رقم التتبع</label>
+          <input type="text" id="tr-number" name="tracking_number" value="{{ order.tracking_number }}" dir="ltr" placeholder="رقم بوليصة الشحنة" maxlength="80">
+        </div>
+        <div class="ad-field">
+          <label for="tr-carrier">اسم الناقل (يظهر للعميل)</label>
+          <input type="text" id="tr-carrier" name="carrier" value="{{ order.carrier }}" placeholder="مثال: البريد المصري" maxlength="60">
+        </div>
+        <div class="ad-field">
+          <label for="tr-url">رابط التتبع (اختياري)</label>
+          <input type="url" id="tr-url" name="tracking_url" value="{{ order.tracking_url }}" dir="ltr" placeholder="https://…" maxlength="300">
+        </div>
+        <button type="submit" class="ad-btn ad-btn-dark ad-btn-block">حفظ بيانات التتبع</button>
+      </form>
+    </section>
+
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('scan', size=18) }} إضافة تحديث شحن</h2></div>
+      <form method="post" action="{{ url_for('admin.order_ship_event', order_id=order.id) }}" class="ad-form-stack">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <div class="ad-field">
+          <label for="ev-status">مرحلة الشحنة</label>
+          <select id="ev-status" name="status">
+            {% for k, v in SHIPPING_EVENTS %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="ad-field">
+          <label for="ev-note">ملاحظة تظهر للعميل (اختياري)</label>
+          <input type="text" id="ev-note" name="note" placeholder="مثال: وصلت الشحنة لفرع الإسكندرية" maxlength="240">
+        </div>
+        <button type="submit" class="ad-btn ad-btn-dark ad-btn-block">إضافة التحديث</button>
+      </form>
+    </section>
+    {% else %}
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('store', size=18) }} استلام من الفرع</h2></div>
+      <p class="ad-muted">العميل هيستلم الطلب من فرع سموحة. اضغط «إنشاء شحنة» لتوليد كود استلام وإبلاغ العميل، أو حدّث حالة الطلب لـ «جاهز للاستلام».</p>
+      <form method="post" action="{{ url_for('admin.order_ship', order_id=order.id) }}" class="ad-form-stack">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <input type="hidden" name="provider" value="pickup">
+        <button type="submit" class="ad-btn ad-btn-red ad-btn-block">{{ icon('store', size=17) }} توليد كود استلام من الفرع</button>
+      </form>
+    </section>
+    {% endif %}
+    {% endif %}
+
+    {# ---- Cancel ---- #}
+    {% if not cancelled and order.order_status != 'delivered' %}
+    <section class="ad-card ad-card-danger">
+      <div class="ad-card-head"><h2>{{ icon('alert', size=18) }} إلغاء الطلب</h2></div>
+      <p class="ad-muted">الإلغاء هيرجّع الكميات للمخزون. لو الطلب مدفوع، هتحتاج ترد المبلغ للعميل يدويًا.</p>
+      <form method="post" action="{{ url_for('admin.order_cancel', order_id=order.id) }}" class="ad-form-stack" data-confirm="متأكد من إلغاء الطلب وإرجاع المنتجات للمخزون؟">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <div class="ad-field">
+          <label for="cancel-reason">سبب الإلغاء</label>
+          <input type="text" id="cancel-reason" name="reason" placeholder="مثال: طلب العميل الإلغاء" maxlength="200">
+        </div>
+        <button type="submit" class="ad-btn ad-btn-danger-ghost ad-btn-block">{{ icon('x', size=17) }} إلغاء الطلب</button>
+      </form>
+    </section>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

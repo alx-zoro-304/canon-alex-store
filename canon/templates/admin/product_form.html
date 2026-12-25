@@ -1,0 +1,239 @@
+{% extends 'admin/base.html' %}
+{% set editing = product.get('id') %}
+{% set F = form or {} %}
+{% block title %}{{ 'تعديل: ' ~ product.name if editing else 'منتج جديد' }}{% endblock %}
+{% block page_title %}{{ 'تعديل منتج' if editing else 'إضافة منتج جديد' }}{% endblock %}
+{% block page_sub %}{% if editing %}<p>{{ product.name }} — <span dir="ltr">{{ product.slug }}</span></p>{% else %}<p>أضف منتجًا جديدًا للكتالوج وحدد أقسامه والمواصفات والمخزون.</p>{% endif %}{% endblock %}
+{% block topbar_actions %}
+{% if editing %}<a href="{{ url_for('shop.product', slug=product.slug) }}" target="_blank" rel="noopener" class="ad-btn ad-btn-outline ad-btn-sm">{{ icon('eye', size=16) }} عرض في المتجر</a>{% endif %}
+<a href="{{ url_for('admin.products') }}" class="ad-btn ad-btn-ghost ad-btn-sm">{{ icon('arrow-right', size=16) }} كل المنتجات</a>
+{% endblock %}
+
+{% block content %}
+{% set sel_funcs = F.getlist('functions') if F else product.get('functions', []) %}
+{% set sel_conn = F.getlist('connectivity') if F else product.get('connectivity', []) %}
+{% set sel_cond = (F.get('condition') if F else product.get('condition')) or 'new' %}
+{% set sel_tech = F.get('technology') if F else product.get('technology', '') %}
+{% set sel_color = F.get('color_mode') if F else product.get('color_mode', '') %}
+{% set sel_auth = F.get('authenticity') if F else product.get('authenticity', '') %}
+{% set sel_primary = (F.get('primary_category') if F else (product.primary_category.slug if product.primary_category else '')) or '' %}
+
+<form method="post" action="{{ url_for('admin.product_edit', product_id=product.id) if editing else url_for('admin.product_new') }}" enctype="multipart/form-data" class="ad-form-layout" id="product-form">
+  <input type="hidden" name="_csrf" value="{{ csrf }}">
+
+  <div class="ad-form-main">
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('printer', size=19) }} البيانات الأساسية</h2></div>
+      <div class="ad-form-grid">
+        <div class="ad-field ad-field-full">
+          <label for="name">اسم المنتج <span class="ad-req">*</span></label>
+          <input type="text" id="name" name="name" value="{{ F.get('name', product.get('name', '')) }}" required maxlength="180" placeholder="مثال: Canon PIXMA G3430 طابعة حبر مستمر 3 في 1">
+        </div>
+        <div class="ad-field">
+          <label for="slug">الرابط المختصر (Slug)</label>
+          <input type="text" id="slug" name="slug" value="{{ product.get('slug', F.get('slug', '')) }}" dir="ltr" placeholder="canon-pixma-g3430" {% if editing %}readonly{% endif %} maxlength="120" pattern="[a-z0-9-]+">
+          <small class="ad-hint">{{ 'الرابط المختصر ثابت بعد الإنشاء.' if editing else 'حروف إنجليزية صغيرة وأرقام وشرطة فقط — يتولد تلقائيًا لو تركته فاضي.' }}</small>
+        </div>
+        <div class="ad-field">
+          <label for="highlight">شارة مميزة فوق المنتج (اختياري)</label>
+          <input type="text" id="highlight" name="highlight" value="{{ F.get('highlight', product.get('highlight', '')) }}" maxlength="60" placeholder="مثال: الأكثر طلبًا / توفير">
+        </div>
+        <div class="ad-field ad-field-full">
+          <label for="short_desc">وصف مختصر (يظهر في الكروت ومحركات البحث)</label>
+          <textarea id="short_desc" name="short_desc" rows="2" maxlength="300" placeholder="سطر أو سطرين يوضحوا أهم مميزات المنتج…">{{ F.get('short_desc', product.get('short_desc', '')) }}</textarea>
+        </div>
+        <div class="ad-field ad-field-full">
+          <label for="description">الوصف الكامل</label>
+          <textarea id="description" name="description" rows="7" placeholder="اكتب وصف المنتج… كل سطر بيتعرض كفقرة.">{{ F.get('description', product.get('description', '')) }}</textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('cash', size=19) }} السعر والمخزون</h2></div>
+      <div class="ad-form-grid ad-form-grid-3">
+        <div class="ad-field">
+          <label for="price">السعر (ج.م) <span class="ad-req">*</span></label>
+          <input type="number" id="price" name="price" step="0.01" min="1" required value="{{ F.get('price') if F else (product.price_minor|money_plain if editing else '') }}" placeholder="7900" inputmode="decimal">
+          <small class="ad-hint">السعر النهائي المعروض للعميل بالجنيه المصري.</small>
+        </div>
+        <div class="ad-field">
+          <label for="compare_at">السعر قبل الخصم (اختياري)</label>
+          <input type="number" id="compare_at" name="compare_at" step="0.01" min="0" value="{{ F.get('compare_at') if F else (product.compare_at_minor|money_plain if editing and product.compare_at_minor else '') }}" placeholder="اتركه فارغًا لو مفيش خصم" inputmode="decimal">
+          <small class="ad-hint">لو أكبر من السعر، هيظهر مشطوب مع نسبة الخصم.</small>
+        </div>
+        <div class="ad-field">
+          <label for="stock_quantity">الكمية المتاحة</label>
+          <input type="number" id="stock_quantity" name="stock_quantity" min="0" step="1" value="{{ F.get('stock_quantity', product.get('stock_quantity', 0)) }}" placeholder="0" inputmode="numeric">
+        </div>
+        <div class="ad-field">
+          <label for="condition">حالة المنتج</label>
+          <select id="condition" name="condition">
+            {% for k, v in CONDITIONS.items() %}<option value="{{ k }}" {% if sel_cond == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('grid', size=19) }} الأقسام</h2><span class="ad-muted">اختر قسم واحد أو أكثر — والقسم الرئيسي للعرض والـ breadcrumbs</span></div>
+      <div class="ad-cat-picker">
+        {% for parent in cat_tree %}
+        <div class="ad-cat-group">
+          <label class="ad-check ad-check-cat">
+            <input type="checkbox" name="categories" value="{{ parent.slug }}" {% if parent.slug in selected_cats %}checked{% endif %}>
+            <span class="ad-cat-ico">{{ icon(parent.icon, size=17) }}</span>
+            <strong>{{ parent.name }}</strong>
+          </label>
+          {% if parent.children %}
+          <div class="ad-cat-children">
+            {% for ch in parent.children %}
+            <label class="ad-check">
+              <input type="checkbox" name="categories" value="{{ ch.slug }}" {% if ch.slug in selected_cats %}checked{% endif %}>
+              <span>{{ ch.name }}</span>
+            </label>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      <div class="ad-field ad-mt">
+        <label for="primary_category">القسم الرئيسي</label>
+        <select id="primary_category" name="primary_category">
+          <option value="">— أول قسم مختار تلقائيًا —</option>
+          {% for parent in cat_tree %}
+          <optgroup label="{{ parent.name }}">
+            <option value="{{ parent.slug }}" {% if sel_primary == parent.slug %}selected{% endif %}>{{ parent.name }}</option>
+            {% for ch in parent.children %}
+            <option value="{{ ch.slug }}" {% if sel_primary == ch.slug %}selected{% endif %}>{{ ch.name }}</option>
+            {% endfor %}
+          </optgroup>
+          {% endfor %}
+        </select>
+      </div>
+    </section>
+
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('sliders', size=19) }} المواصفات والمميزات</h2></div>
+      <div class="ad-form-grid">
+        <div class="ad-field ad-field-full">
+          <label for="specs_text">المواصفات (سطر لكل مواصفة بالصيغة: <code>الاسم | القيمة</code>)</label>
+          <textarea id="specs_text" name="specs_text" rows="7" dir="auto" class="ad-ltr-soft" placeholder="سرعة الطباعة | 10.8 صورة/دقيقة&#10;الاتصال | Wi-Fi + USB">{{ spec_text }}</textarea>
+        </div>
+        <div class="ad-field ad-field-full">
+          <label for="highlights_text">أهم المميزات (ميزة في كل سطر)</label>
+          <textarea id="highlights_text" name="highlights_text" rows="4" placeholder="حبر مستمر أوفر تكلفة&#10;طباعة وسكانر وتصوير">{{ hl_text }}</textarea>
+        </div>
+      </div>
+    </section>
+
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('printer', size=19) }} التوافق مع موديلات الطابعات</h2><span class="ad-muted">يُستخدم في دليل الحبر الذكي (اختر الموديلات المتوافقة مع المنتج)</span></div>
+      {% if selected_models %}
+      <div class="ad-selected-models"><strong>المختار حاليًا ({{ selected_models|length }}):</strong> {% for k in selected_models %}<span class="ad-chip">{{ k }}</span>{% endfor %}</div>
+      {% endif %}
+      <div class="ad-models-picker" data-models-picker>
+        <div class="ad-models-search">{{ icon('search', size=16) }}<input type="search" placeholder="ابحث عن موديل… مثال: G3410 أو LBP" data-models-search aria-label="بحث في الموديلات"></div>
+        {% for s, mlist in series.items() %}
+        <div class="ad-model-group" data-model-group>
+          <h4>{{ s }}</h4>
+          <div class="ad-model-grid">
+            {% for m in mlist %}
+            <label class="ad-check" data-model-item data-label="{{ (m.name ~ ' ' ~ s)|lower }}">
+              <input type="checkbox" name="models" value="{{ m.key }}" {% if m.key in selected_models %}checked{% endif %}>
+              <span>{{ m.name }}</span>
+            </label>
+            {% endfor %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+
+  <aside class="ad-form-side">
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('settings', size=19) }} خصائص المنتج</h2></div>
+      <div class="ad-form-stack">
+        <div class="ad-field">
+          <label for="technology">النوع / التقنية</label>
+          <select id="technology" name="technology">
+            <option value="">— بدون —</option>
+            {% for k, v in TECHNOLOGIES.items() %}<option value="{{ k }}" {% if sel_tech == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="ad-field">
+          <label for="color_mode">الألوان</label>
+          <select id="color_mode" name="color_mode">
+            <option value="">— بدون —</option>
+            {% for k, v in COLOR_MODES.items() %}<option value="{{ k }}" {% if sel_color == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="ad-field">
+          <label for="authenticity">الأصالة</label>
+          <select id="authenticity" name="authenticity">
+            <option value="">— بدون —</option>
+            {% for k, v in AUTHENTICITY.items() %}<option value="{{ k }}" {% if sel_auth == k %}selected{% endif %}>{{ v }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="ad-field">
+          <span class="ad-label">الوظائف</span>
+          <div class="ad-checks-row">
+            {% for k, v in FUNCTIONS.items() %}
+            <label class="ad-check"><input type="checkbox" name="functions" value="{{ k }}" {% if k in sel_funcs %}checked{% endif %}><span>{{ v }}</span></label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="ad-field">
+          <span class="ad-label">الاتصال</span>
+          <div class="ad-checks-row">
+            {% for k, v in CONNECTIVITY.items() %}
+            <label class="ad-check"><input type="checkbox" name="connectivity" value="{{ k }}" {% if k in sel_conn %}checked{% endif %}><span>{{ v }}</span></label>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('eye', size=19) }} الحالة والظهور</h2></div>
+      <div class="ad-checks-col">
+        <label class="ad-check"><input type="checkbox" name="is_active" value="1" {% if (F.get('is_active') if F else product.get('is_active', 1)) %}checked{% endif %}><span><strong>نشط</strong> — يظهر في المتجر</span></label>
+        <label class="ad-check"><input type="checkbox" name="is_featured" value="1" {% if (F.get('is_featured') if F else product.get('is_featured', 0)) %}checked{% endif %}><span><strong>مميز</strong> — يظهر في «برنترات مختارة»</span></label>
+        <label class="ad-check"><input type="checkbox" name="is_best_seller" value="1" {% if (F.get('is_best_seller') if F else product.get('is_best_seller', 0)) %}checked{% endif %}><span><strong>الأكثر مبيعًا</strong></span></label>
+        <label class="ad-check"><input type="checkbox" name="is_new_arrival" value="1" {% if (F.get('is_new_arrival') if F else product.get('is_new_arrival', 0)) %}checked{% endif %}><span><strong>وصل حديثًا</strong> — يظهر في «الجديد»</span></label>
+      </div>
+    </section>
+
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('package', size=19) }} صور المنتج</h2></div>
+      <div class="ad-field">
+        <label for="images">رفع صور جديدة (JPG / PNG / WEBP — حتى 8 ميجا)</label>
+        <input type="file" id="images" name="images" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" multiple data-file-input>
+        <small class="ad-hint">أول صورة هي الصورة الرئيسية. يمكنك رفع أكثر من صورة مرة واحدة.</small>
+        <div class="ad-file-list" data-file-list></div>
+      </div>
+      <button type="submit" class="ad-btn ad-btn-red ad-btn-lg ad-btn-block">{{ icon('check', size=18) }} {{ 'حفظ التعديلات' if editing else 'إضافة المنتج' }}</button>
+    </section>
+  </aside>
+</form>
+
+{% if editing and product.get('images') %}
+<section class="ad-card ad-mt">
+  <div class="ad-card-head"><h2>{{ icon('eye', size=19) }} الصور الحالية ({{ product.images|length }})</h2></div>
+  <div class="ad-image-manager">
+    {% for img in product.images %}
+    <figure class="ad-image-item">
+      <img src="{{ url_for('static', filename=img.path) }}" alt="{{ img.alt or product.name }}" width="150" height="150" loading="lazy">
+      {% if loop.first %}<span class="ad-badge ad-badge-red">الرئيسية</span>{% endif %}
+      <form method="post" action="{{ url_for('admin.product_image_delete', product_id=product.id, image_id=img.id) }}" data-confirm="حذف الصورة دي نهائيًا؟">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <button type="submit" class="ad-image-del" aria-label="حذف الصورة">{{ icon('trash', size=15) }} حذف</button>
+      </form>
+    </figure>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

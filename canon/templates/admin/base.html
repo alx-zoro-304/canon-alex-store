@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}لوحة التحكم{% endblock %} | Canon Alex</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='brand/icon-192.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="ad-body">
+  <div class="ad-shell">
+    <aside class="ad-side" id="ad-side" aria-label="قائمة لوحة التحكم">
+      <div class="ad-brand">
+        <img src="{{ url_for('static', filename='brand/canon-alex-logo-transparent.png') }}" alt="Canon Alex" width="146" height="58">
+        <span class="ad-brand-tag">لوحة التحكم</span>
+      </div>
+      <nav class="ad-nav">
+        <span class="ad-nav-label">نظرة عامة</span>
+        <a href="{{ url_for('admin.dashboard') }}" class="{% if active == 'dashboard' %}is-active{% endif %}">{{ icon('dashboard', size=19) }}<span>الرئيسية</span></a>
+        <a href="{{ url_for('admin.orders') }}" class="{% if active == 'orders' %}is-active{% endif %}">{{ icon('shopping-bag', size=19) }}<span>الطلبات</span></a>
+        <span class="ad-nav-label">الكتالوج</span>
+        <a href="{{ url_for('admin.products') }}" class="{% if active == 'products' %}is-active{% endif %}">{{ icon('printer', size=19) }}<span>المنتجات</span></a>
+        <a href="{{ url_for('admin.categories') }}" class="{% if active == 'categories' %}is-active{% endif %}">{{ icon('grid', size=19) }}<span>الأقسام</span></a>
+        <a href="{{ url_for('admin.coupons') }}" class="{% if active == 'coupons' %}is-active{% endif %}">{{ icon('ticket', size=19) }}<span>الكوبونات</span></a>
+        <span class="ad-nav-label">التفاعل</span>
+        <a href="{{ url_for('admin.reviews') }}" class="{% if active == 'reviews' %}is-active{% endif %}">{{ icon('star', size=19) }}<span>التقييمات</span></a>
+        <a href="{{ url_for('admin.messages') }}" class="{% if active == 'messages' %}is-active{% endif %}">{{ icon('message', size=19) }}<span>الرسائل</span></a>
+        <span class="ad-nav-label">الإعدادات</span>
+        <a href="{{ url_for('admin.settings') }}" class="{% if active == 'settings' %}is-active{% endif %}">{{ icon('settings', size=19) }}<span>إعدادات المتجر</span></a>
+        <a href="{{ url_for('shop.home') }}" target="_blank" rel="noopener">{{ icon('external', size=19) }}<span>عرض المتجر</span></a>
+      </nav>
+      <div class="ad-side-foot">
+        <div class="ad-user">
+          <span class="ad-avatar">{{ (g.admin.username[:1] if g.admin else 'A')|upper }}</span>
+          <div><strong>{{ g.admin.username if g.admin else 'مدير' }}</strong><small>مدير المتجر</small></div>
+        </div>
+        <form method="post" action="{{ url_for('admin.logout') }}">
+          <input type="hidden" name="_csrf" value="{{ csrf }}">
+          <button type="submit" class="ad-logout">{{ icon('log-out', size=17) }} تسجيل الخروج</button>
+        </form>
+      </div>
+    </aside>
+    <div class="ad-backdrop" data-ad-menu-close hidden></div>
+
+    <div class="ad-main">
+      <header class="ad-topbar">
+        <button type="button" class="ad-burger" data-ad-menu aria-label="فتح القائمة">{{ icon('menu', size=22) }}</button>
+        <div class="ad-topbar-title">
+          <h1>{% block page_title %}لوحة التحكم{% endblock %}</h1>
+          {% block page_sub %}{% endblock %}
+        </div>
+        <div class="ad-topbar-actions">
+          {% block topbar_actions %}{% endblock %}
+          <a href="{{ url_for('shop.home') }}" target="_blank" rel="noopener" class="ad-top-link">{{ icon('external', size=16) }} المتجر</a>
+        </div>
+      </header>
+
+      <main class="ad-content">
+        {% block content %}{% endblock %}
+      </main>
+      <footer class="ad-foot">Canon Alex — لوحة تحكم المتجر • جميع البيانات محفوظة محليًا على SQLite</footer>
+    </div>
+  </div>
+
+  <div class="ad-toasts" id="ad-toasts" aria-live="polite">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+      <div class="ad-toast ad-toast-{{ category if category in ('success', 'error', 'info') else 'info' }}" role="status">
+        <span class="ad-toast-ico">{% if category == 'success' %}{{ icon('check', size=17) }}{% elif category == 'error' %}{{ icon('alert', size=17) }}{% else %}{{ icon('info', size=17) }}{% endif %}</span>
+        <span class="ad-toast-msg">{{ message }}</span>
+        <button type="button" class="ad-toast-x" data-ad-toast-close aria-label="إغلاق">{{ icon('x', size=15) }}</button>
+      </div>
+      {% endfor %}
+    {% endwith %}
+  </div>
+  <script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,106 @@
+{% extends 'admin/base.html' %}
+{% block title %}الأقسام{% endblock %}
+{% block page_title %}الأقسام{% endblock %}
+{% block page_sub %}<p>{{ cats|length }} قسم (أساسي وفرعي) — نظّم الكتالوج وسهّل على العملاء الوصول للمنتجات.</p>{% endblock %}
+
+{% block content %}
+<div class="ad-two-col">
+  <section class="ad-card" id="cat-form">
+    <div class="ad-card-head">
+      <h2>{% if editing %}{{ icon('edit', size=19) }} تعديل القسم «{{ editing.name }}»{% else %}{{ icon('plus', size=19) }} إضافة قسم جديد{% endif %}</h2>
+      {% if editing %}<a href="{{ url_for('admin.categories') }}" class="ad-link">إلغاء التعديل</a>{% endif %}
+    </div>
+    <form method="post" action="{{ url_for('admin.categories') }}" class="ad-form-stack">
+      <input type="hidden" name="_csrf" value="{{ csrf }}">
+      {% if editing %}<input type="hidden" name="id" value="{{ editing.id }}">{% endif %}
+      <div class="ad-form-grid">
+        <div class="ad-field">
+          <label for="c-name">اسم القسم <span class="ad-req">*</span></label>
+          <input type="text" id="c-name" name="name" value="{{ editing.name if editing else '' }}" required maxlength="80" placeholder="مثال: برنترات جديدة">
+        </div>
+        <div class="ad-field">
+          <label for="c-slug">الرابط المختصر (Slug) <span class="ad-req">*</span></label>
+          <input type="text" id="c-slug" name="slug" value="{{ editing.slug if editing else '' }}" required dir="ltr" pattern="[a-z0-9-]+" maxlength="60" placeholder="new-printers">
+          <small class="ad-hint">حروف إنجليزية صغيرة وأرقام وشرطة فقط.</small>
+        </div>
+        <div class="ad-field">
+          <label for="c-parent">القسم الأب</label>
+          <select id="c-parent" name="parent_id">
+            <option value="">— قسم أساسي (بدون أب) —</option>
+            {% for p in parents if not editing or p.id != editing.id %}
+            <option value="{{ p.id }}" {% if editing and editing.parent_id == p.id %}selected{% endif %}>{{ p.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="ad-field">
+          <label for="c-icon">الأيقونة</label>
+          <select id="c-icon" name="icon">
+            {% for ic in ['printer', 'sparkles', 'badge-check', 'palette', 'contrast', 'droplet', 'droplets', 'package', 'wrench', 'tag', 'ticket', 'box', 'scan', 'grid'] %}
+            <option value="{{ ic }}" {% if (editing.icon if editing else 'tag') == ic %}selected{% endif %}>{{ ic }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="ad-field">
+          <label for="c-sort">ترتيب الظهور</label>
+          <input type="number" id="c-sort" name="sort_order" value="{{ editing.sort_order if editing else 0 }}" step="1">
+        </div>
+        <div class="ad-field">
+          <label for="c-tagline">جملة مختصرة (اختياري)</label>
+          <input type="text" id="c-tagline" name="tagline" value="{{ editing.tagline if editing else '' }}" maxlength="120" placeholder="أحدث موديلات Canon بضمان">
+        </div>
+        <div class="ad-field ad-field-full">
+          <label for="c-desc">وصف القسم (يظهر أعلى صفحة القسم)</label>
+          <textarea id="c-desc" name="description" rows="3" maxlength="400" placeholder="وصف قصير يوضح نوعية المنتجات في القسم…">{{ editing.description if editing else '' }}</textarea>
+        </div>
+      </div>
+      <div class="ad-checks-row">
+        <label class="ad-check"><input type="checkbox" name="is_active" value="1" {% if not editing or editing.is_active %}checked{% endif %}><span>نشط (يظهر في المتجر)</span></label>
+        <label class="ad-check"><input type="checkbox" name="is_featured" value="1" {% if editing and editing.is_featured %}checked{% endif %}><span>مميز</span></label>
+      </div>
+      <div class="ad-form-actions">
+        <button type="submit" class="ad-btn ad-btn-red">{{ icon('check', size=17) }} {{ 'حفظ التعديلات' if editing else 'إضافة القسم' }}</button>
+        {% if editing %}<a href="{{ url_for('admin.categories') }}" class="ad-btn ad-btn-ghost">إلغاء</a>{% endif %}
+      </div>
+    </form>
+  </section>
+
+  <section class="ad-card">
+    <div class="ad-card-head"><h2>{{ icon('grid', size=19) }} كل الأقسام</h2></div>
+    <div class="ad-table-wrap">
+      <table class="ad-table ad-table-cats">
+        <thead><tr><th>القسم</th><th>الأب</th><th>الترتيب</th><th>المنتجات</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody>
+          {% for c in cats %}
+          {% set parent = cats|selectattr('id', 'equalto', c.parent_id)|first if c.parent_id else None %}
+          <tr class="{% if c.parent_id %}ad-row-child{% endif %}">
+            <td>
+              <span class="ad-cat-ico">{{ icon(c.icon, size=17) }}</span>
+              <strong>{{ c.name }}</strong>
+              <small class="ad-block ad-muted" dir="ltr">{{ c.slug }}</small>
+            </td>
+            <td>{% if parent %}{{ parent.name }}{% else %}<span class="ad-muted">— أساسي —</span>{% endif %}</td>
+            <td>{{ c.sort_order }}</td>
+            <td><strong>{{ c.product_count }}</strong><small class="ad-block ad-muted">{{ c.direct_count }} مباشر</small></td>
+            <td>
+              {% if c.is_active %}<span class="ad-badge ad-badge-green">نشط</span>{% else %}<span class="ad-badge ad-badge-gray">مخفي</span>{% endif %}
+              {% if c.is_featured %}<span class="ad-badge ad-badge-blue">مميز</span>{% endif %}
+            </td>
+            <td>
+              <div class="ad-row-actions">
+                <a href="{{ url_for('shop.category', slug=c.slug) }}" target="_blank" rel="noopener" class="ad-icon-btn" title="عرض القسم" aria-label="عرض {{ c.name }}">{{ icon('eye', size=16) }}</a>
+                <a href="{{ url_for('admin.categories', edit=c.id) }}#cat-form" class="ad-icon-btn" title="تعديل" aria-label="تعديل {{ c.name }}">{{ icon('edit', size=16) }}</a>
+                <form method="post" action="{{ url_for('admin.category_delete', cat_id=c.id) }}" data-confirm="حذف القسم «{{ c.name }}»؟ (لو مستخدم هيتم إخفاؤه فقط)">
+                  <input type="hidden" name="_csrf" value="{{ csrf }}">
+                  <button type="submit" class="ad-icon-btn ad-icon-btn-danger" title="حذف" aria-label="حذف {{ c.name }}">{{ icon('trash', size=16) }}</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="ad-hint ad-mt">{{ icon('info', size=14) }} الأقسام المرتبطة بمنتجات أو أقسام فرعية لا يتم حذفها نهائيًا بل تُخفى للحفاظ على بيانات الكتالوج.</p>
+  </section>
+</div>
+{% endblock %}

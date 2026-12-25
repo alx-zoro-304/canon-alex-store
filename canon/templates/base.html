@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#cc0000">
+  <title>{% block title %}Canon Alex — طابعات وأحبار Canon في الإسكندرية{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}Canon Alex في سموحة، الإسكندرية: طابعات Canon جديدة واستعمال خارج كسر زيرو، أحبار أصلية ومتوافقة، خراطيش وقطع غيار، مع شحن لكل محافظات مصر وطرق دفع متعددة.{% endblock %}">
+  {% block robots %}<meta name="robots" content="index, follow">{% endblock %}
+  <link rel="canonical" href="{% block canonical %}{{ site_url }}{{ request.path }}{% endblock %}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Canon Alex">
+  <meta property="og:locale" content="ar_EG">
+  <meta property="og:title" content="{{ self.title() }}">
+  <meta property="og:description" content="{{ self.meta_description() }}">
+  <meta property="og:url" content="{{ self.canonical() }}">
+  <meta property="og:image" content="{% block og_image %}{{ site_url }}{{ url_for('static', filename='brand/canon-alex-logo.png') }}{% endblock %}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ url_for('static', filename='brand/icon-192.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='brand/icon-192.png') }}">
+  <link rel="preload" href="{{ url_for('static', filename='fonts/alexandria-400_800-arabic.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ url_for('static', filename='fonts/plex-400-arabic.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}?v=6">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Store","name":"Canon Alex","image":"{{ site_url }}{{ url_for('static', filename='brand/icon-512.png') }}","telephone":"+{{ settings.store_phone }}","address":{"@type":"PostalAddress","streetAddress":"29 شارع فوزي معاذ – سموحة","addressLocality":"الإسكندرية","addressCountry":"EG"},"openingHours":"Mo-Th,Sa-Su 10:00-18:00","currenciesAccepted":"EGP","paymentAccepted":"Cash, Credit Card, InstaPay"}</script>
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a href="#main" class="skip-link">تخطَّ إلى المحتوى الرئيسي</a>
+  {% include '_partials/header.html' %}
+  <main id="main" class="site-main">
+    {% block content %}{% endblock %}
+  </main>
+  {% include '_partials/footer.html' %}
+  {% include '_partials/overlays.html' %}
+  <script>
+  window.CANON = {
+    csrf: {{ csrf|tojson }},
+    urls: {
+      cart: {{ url_for('api.cart')|tojson }},
+      cartAdd: {{ url_for('cart.add')|tojson }},
+      cartUpdate: {{ url_for('cart.update')|tojson }},
+      cartRemove: {{ url_for('cart.remove')|tojson }},
+      coupon: {{ url_for('cart.coupon')|tojson }},
+      couponRemove: {{ url_for('cart.remove_coupon')|tojson }},
+      search: {{ url_for('api.search')|tojson }},
+      products: {{ url_for('api.products')|tojson }},
+      shippingQuote: {{ url_for('api.shipping_quote')|tojson }},
+      newsletter: {{ url_for('api.newsletter')|tojson }},
+      review: {{ url_for('api.review')|tojson }},
+      checkout: {{ url_for('checkout.checkout')|tojson }},
+      cartPage: {{ url_for('cart.view')|tojson }},
+      track: {{ url_for('checkout.track')|tojson }},
+      home: {{ url_for('shop.home')|tojson }}
+    },
+    freeShipping: {{ settings.free_shipping_threshold_minor|default(500000)|int }},
+    codFee: {{ settings.cod_fee_minor|default(2500)|int }}
+  };
+  </script>
+  <script src="{{ url_for('static', filename='js/app.js') }}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

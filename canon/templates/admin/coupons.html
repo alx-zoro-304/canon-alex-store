@@ -1,0 +1,101 @@
+{% extends 'admin/base.html' %}
+{% block title %}الكوبونات{% endblock %}
+{% block page_title %}كوبونات الخصم{% endblock %}
+{% block page_sub %}<p>أنشئ أكواد خصم بنسبة مئوية أو مبلغ ثابت وحدد الحد الأدنى للطلب وأقصى خصم.</p>{% endblock %}
+
+{% block content %}
+<div class="ad-two-col">
+  <section class="ad-card" id="coupon-form">
+    <div class="ad-card-head">
+      <h2>{% if editing %}{{ icon('edit', size=19) }} تعديل الكوبون <code>{{ editing.code }}</code>{% else %}{{ icon('plus', size=19) }} إضافة كوبون{% endif %}</h2>
+      {% if editing %}<a href="{{ url_for('admin.coupons') }}" class="ad-link">إلغاء التعديل</a>{% endif %}
+    </div>
+    <form method="post" action="{{ url_for('admin.coupons') }}" class="ad-form-stack">
+      <input type="hidden" name="_csrf" value="{{ csrf }}">
+      {% if editing %}<input type="hidden" name="id" value="{{ editing.id }}">{% endif %}
+      <div class="ad-form-grid">
+        <div class="ad-field">
+          <label for="cp-code">كود الكوبون <span class="ad-req">*</span></label>
+          <input type="text" id="cp-code" name="code" value="{{ editing.code if editing else '' }}" required dir="ltr" class="ad-upper" pattern="[A-Za-z0-9_-]+" maxlength="30" placeholder="CANON5">
+          <small class="ad-hint">حروف وأرقام إنجليزية بدون مسافات — بيتحول تلقائيًا لحروف كبيرة.</small>
+        </div>
+        <div class="ad-field">
+          <label for="cp-type">نوع الخصم</label>
+          <select id="cp-type" name="type" data-coupon-type>
+            <option value="percent" {% if (editing.type if editing else 'percent') == 'percent' %}selected{% endif %}>نسبة مئوية %</option>
+            <option value="fixed" {% if editing and editing.type == 'fixed' %}selected{% endif %}>مبلغ ثابت (ج.م)</option>
+          </select>
+        </div>
+        <div class="ad-field">
+          <label for="cp-value">قيمة الخصم <span class="ad-req">*</span></label>
+          <input type="number" id="cp-value" name="value" step="0.01" min="1" required value="{{ (editing.value if editing.type == 'percent' else editing.value|money_plain) if editing else '' }}" placeholder="5">
+          <small class="ad-hint" data-coupon-value-hint>للنسبة: رقم من 1 إلى 90. للمبلغ الثابت: القيمة بالجنيه.</small>
+        </div>
+        <div class="ad-field">
+          <label for="cp-min">الحد الأدنى للطلب (ج.م)</label>
+          <input type="number" id="cp-min" name="min_order" step="0.01" min="0" value="{{ editing.min_order_minor|money_plain if editing and editing.min_order_minor else '0' }}" placeholder="1000">
+        </div>
+        <div class="ad-field">
+          <label for="cp-max">أقصى مبلغ خصم (ج.م) — للنسبة فقط</label>
+          <input type="number" id="cp-max" name="max_discount" step="0.01" min="0" value="{{ editing.max_discount_minor|money_plain if editing and editing.max_discount_minor else '' }}" placeholder="500 — اتركه فارغًا بدون حد">
+        </div>
+        <div class="ad-field">
+          <label for="cp-uses">أقصى عدد استخدامات (0 = غير محدود)</label>
+          <input type="number" id="cp-uses" name="max_uses" min="0" step="1" value="{{ editing.max_uses if editing else 0 }}">
+        </div>
+        <div class="ad-field">
+          <label for="cp-expires">تاريخ انتهاء الصلاحية (اختياري)</label>
+          <input type="text" id="cp-expires" name="expires_at" value="{{ editing.expires_at if editing and editing.expires_at else '' }}" dir="ltr" placeholder="2027-01-31 23:59:00">
+          <small class="ad-hint">الصيغة: <code>YYYY-MM-DD HH:MM:SS</code> أو <code>YYYY-MM-DD</code>. اتركه فارغًا بدون انتهاء.</small>
+        </div>
+        <div class="ad-field ad-field-full">
+          <label for="cp-desc">وصف الكوبون</label>
+          <input type="text" id="cp-desc" name="description" value="{{ editing.description if editing else '' }}" maxlength="160" placeholder="خصم 5% على الطلبات فوق 1,000 ج.م">
+        </div>
+      </div>
+      <label class="ad-check"><input type="checkbox" name="is_active" value="1" {% if not editing or editing.is_active %}checked{% endif %}><span>الكوبون مفعّل</span></label>
+      <div class="ad-form-actions">
+        <button type="submit" class="ad-btn ad-btn-red">{{ icon('check', size=17) }} {{ 'حفظ التعديلات' if editing else 'إضافة الكوبون' }}</button>
+        {% if editing %}<a href="{{ url_for('admin.coupons') }}" class="ad-btn ad-btn-ghost">إلغاء</a>{% endif %}
+      </div>
+    </form>
+  </section>
+
+  <section class="ad-card">
+    <div class="ad-card-head"><h2>{{ icon('ticket', size=19) }} الكوبونات الحالية ({{ coupons|length }})</h2></div>
+    {% if coupons %}
+    <div class="ad-table-wrap">
+      <table class="ad-table">
+        <thead><tr><th>الكود</th><th>الخصم</th><th>الشروط</th><th>الاستخدام</th><th>الانتهاء</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+        <tbody>
+          {% for c in coupons %}
+          <tr>
+            <td><code class="ad-code" dir="ltr">{{ c.code }}</code><small class="ad-block ad-muted">{{ c.description }}</small></td>
+            <td>
+              {% if c.type == 'percent' %}<strong>{{ c.value }}%</strong>{% if c.max_discount_minor %}<small class="ad-block ad-muted">بحد أقصى {{ c.max_discount_minor|money }}</small>{% endif %}
+              {% else %}<strong>{{ c.value|money }}</strong>{% endif %}
+            </td>
+            <td>{% if c.min_order_minor %}أقل طلب {{ c.min_order_minor|money }}{% else %}<span class="ad-muted">بدون حد أدنى</span>{% endif %}</td>
+            <td>{{ c.used_count }}{% if c.max_uses %} / {{ c.max_uses }}{% endif %}</td>
+            <td>{% if c.expires_at %}<span dir="ltr">{{ c.expires_at }}</span>{% else %}<span class="ad-muted">بدون انتهاء</span>{% endif %}</td>
+            <td>{% if c.is_active %}<span class="ad-badge ad-badge-green">مفعّل</span>{% else %}<span class="ad-badge ad-badge-gray">موقوف</span>{% endif %}</td>
+            <td>
+              <div class="ad-row-actions">
+                <a href="{{ url_for('admin.coupons', edit=c.id) }}#coupon-form" class="ad-icon-btn" title="تعديل" aria-label="تعديل {{ c.code }}">{{ icon('edit', size=16) }}</a>
+                <form method="post" action="{{ url_for('admin.coupon_delete', coupon_id=c.id) }}" data-confirm="حذف الكوبون {{ c.code }} نهائيًا؟">
+                  <input type="hidden" name="_csrf" value="{{ csrf }}">
+                  <button type="submit" class="ad-icon-btn ad-icon-btn-danger" title="حذف" aria-label="حذف {{ c.code }}">{{ icon('trash', size=16) }}</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="ad-empty">{{ icon('ticket', size=34) }}<h3>لا توجد كوبونات</h3><p>أضف أول كوبون خصم من النموذج المجاور.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import product_card, breadcrumbs_nav, empty_state with context %}
+{% block title %}سلة التسوق | Canon Alex{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<section class="page-head page-head-compact">
+  <div class="container">
+    {{ breadcrumbs_nav(breadcrumbs) }}
+    <div class="page-head-row">
+      <div><h1>سلة التسوق</h1></div>
+      {% if items %}<span class="count-pill">{{ items|sum(attribute='qty') }} قطعة</span>{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="section section-cart">
+  <div class="container">
+    {% for n in notices %}<div class="notice notice-warn">{{ icon('alert', size=18) }} {{ n }}</div>{% endfor %}
+
+    {% if items %}
+    <div class="cart-layout">
+      <div class="cart-main">
+        {% if threshold %}
+        <div class="ship-progress-card {% if remaining == 0 %}is-done{% endif %}">
+          <div class="spc-text">
+            {% if remaining == 0 %}
+            {{ icon('truck', size=20) }} <strong>مبروك! طلبك مؤهل للشحن المجاني</strong><span>التوصيل على حسابنا للطلبات فوق {{ threshold|money }}.</span>
+            {% else %}
+            {{ icon('truck', size=20) }} <strong>أضف بـ {{ remaining|money }} كمان وهتاخد شحن مجاني!</strong><span>شحن مجاني للطلبات فوق {{ threshold|money }} — أو استلم مجانًا من فرع سموحة.</span>
+            {% endif %}
+          </div>
+          <div class="ship-bar"><span style="width: {{ progress }}%"></span></div>
+        </div>
+        {% endif %}
+
+        <div class="cart-list">
+          <div class="cart-list-head">
+            <span>المنتج</span><span>السعر</span><span>الكمية</span><span>الإجمالي</span><span></span>
+          </div>
+          {% for it in items %}
+          {% set p = it.product %}
+          <article class="cart-item" data-cart-item="{{ p.slug }}">
+            <div class="ci-product">
+              <a href="{{ url_for('shop.product', slug=p.slug) }}" class="ci-img">
+                {% if p.image %}<img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.name }}" width="120" height="120" loading="lazy">{% endif %}
+              </a>
+              <div class="ci-info">
+                <a href="{{ url_for('shop.product', slug=p.slug) }}" class="ci-name">{{ p.name }}</a>
+                <div class="ci-tags">
+                  {% if p.condition == 'used' %}<span class="badge badge-ink">استعمال خارج</span>{% else %}<span class="badge badge-light">جديد</span>{% endif %}
+                  {% if p.authenticity == 'original' %}<span class="badge badge-green">أصلي</span>{% else %}<span class="badge badge-amber">متوافق</span>{% endif %}
+                </div>
+                {% if p.stock_quantity <= 5 %}<small class="ci-stock">باقي {{ p.stock_quantity }} فقط في المخزون</small>{% endif %}
+              </div>
+            </div>
+            <div class="ci-price" data-label="السعر">{{ p.price_minor|money }}</div>
+            <div class="ci-qty">
+              <form method="post" action="{{ url_for('cart.update') }}" class="qty-form" data-cart-update>
+                <input type="hidden" name="_csrf" value="{{ csrf }}">
+                <input type="hidden" name="slug" value="{{ p.slug }}">
+                <div class="qty-stepper qty-stepper-sm">
+                  <button type="button" data-qty-step="-1" aria-label="تقليل الكمية">{{ icon('minus', size=15) }}</button>
+                  <input type="number" name="qty" value="{{ it.qty }}" min="1" max="{{ p.stock_quantity }}" inputmode="numeric" aria-label="كمية {{ p.name }}">
+                  <button type="button" data-qty-step="1" aria-label="زيادة الكمية">{{ icon('plus', size=15) }}</button>
+                </div>
+              </form>
+            </div>
+            <div class="ci-total" data-label="الإجمالي"><strong>{{ it.line_total_minor|money }}</strong></div>
+            <div class="ci-remove">
+              <button type="button" class="icon-btn icon-btn-sm" data-cart-remove="{{ p.slug }}" aria-label="حذف {{ p.name }} من السلة" title="حذف">{{ icon('trash', size=18) }}</button>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+
+        <div class="cart-actions">
+          <a href="{{ url_for('shop.shop') }}" class="btn btn-ghost">{{ icon('arrow-right', size=17) }} أكمل التسوق</a>
+          <a href="{{ wa_link }}" target="_blank" rel="noopener" class="btn btn-wa-soft">{{ icon('whatsapp', size=18) }} محتاج مساعدة في طلبك؟</a>
+        </div>
+      </div>
+
+      <aside class="cart-summary">
+        <div class="summary-card">
+          <h2>ملخص الطلب</h2>
+          <div class="summary-row"><span>الإجمالي الفرعي ({{ items|sum(attribute='qty') }} قطعة)</span><strong>{{ pricing.subtotal_minor|money }}</strong></div>
+          {% if pricing.coupon and pricing.discount_minor %}
+          <div class="summary-row summary-discount"><span>خصم كوبون <code>{{ pricing.coupon_code }}</code> <button type="button" class="link-btn" data-coupon-remove>إلغاء</button></span><strong>− {{ pricing.discount_minor|money }}</strong></div>
+          {% endif %}
+          <div class="summary-row"><span>الشحن</span><span class="muted">يتحسب في الخطوة التالية</span></div>
+          <div class="summary-total"><span>الإجمالي المطلوب</span><strong>{{ pricing.payable_minor|money }}</strong></div>
+
+          <form class="coupon-form" data-coupon-form novalidate>
+            <label for="coupon-code">كود الخصم</label>
+            <div class="coupon-row">
+              <input type="text" id="coupon-code" name="code" placeholder="مثال: CANON5" autocomplete="off" maxlength="30">
+              <button type="submit" class="btn btn-ink">تطبيق</button>
+            </div>
+            <small class="coupon-hint">جرّب كود <strong>CANON5</strong> — خصم 5% للطلبات فوق 1,000 ج.م.</small>
+          </form>
+
+          <a href="{{ url_for('checkout.checkout') }}" class="btn btn-red btn-lg btn-block">إتمام الطلب {{ icon('arrow-left', size=19) }}</a>
+          <div class="summary-trust">
+            <span>{{ icon('lock', size=16) }} دفع آمن</span>
+            <span>{{ icon('truck', size=16) }} شحن لكل مصر</span>
+            <span>{{ icon('cash', size=16) }} دفع عند الاستلام</span>
+          </div>
+          <div class="summary-pay">
+            <span class="pay-chip">{{ icon('card', size=16) }} بطاقات</span>
+            <span class="pay-chip">{{ icon('wallet', size=16) }} محافظ</span>
+            <span class="pay-chip">{{ icon('bank', size=16) }} إنستاباي</span>
+            <span class="pay-chip">{{ icon('cash', size=16) }} كاش</span>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    {% if recommended %}
+    <div class="cart-recommended">
+      <div class="section-head">
+        <div><span class="kicker">كمّل طلبك</span><h2 class="section-title">عملاء اشتروا معاه كمان</h2></div>
+        <a href="{{ url_for('shop.shop') }}" class="link-more">كل المنتجات {{ icon('arrow-left', size=16) }}</a>
+      </div>
+      <div class="products-grid products-grid-4">
+        {% for p in recommended %}{{ product_card(p) }}{% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    {{ empty_state('cart', 'سلتك فاضية لسه', 'ابدأ تسوقك من البرنترات والأحبار والخراطيش — واختار اللي يناسب احتياجك وميزانيتك.', url_for('shop.shop'), 'تصفح المتجر') }}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

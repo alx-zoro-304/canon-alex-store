@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs_nav with context %}
+{% block title %}قائمة المفضلة | Canon Alex{% endblock %}
+{% block meta_description %}احفظ المنتجات اللي عجبتك في قائمة مفضلة وارجع لها في أي وقت لإتمام الشراء من Canon Alex.{% endblock %}
+{% block canonical %}{{ site_url }}{{ url_for('shop.wishlist') }}{% endblock %}
+
+{% block content %}
+<section class="page-head page-head-compact">
+  <div class="container">
+    {{ breadcrumbs_nav(breadcrumbs) }}
+    <div class="page-head-row">
+      <div>
+        <span class="kicker">{{ icon('heart', size=16) }} قائمتك الخاصة</span>
+        <h1>قائمة المفضلة</h1>
+        <p class="page-head-sub">المنتجات اللي حفظتها على الجهاز ده — أضفها للسلة بضغطة واحدة لما تكون جاهز تشتري.</p>
+      </div>
+      <button type="button" class="btn btn-ghost" data-wishlist-clear>{{ icon('trash', size=17) }} مسح المفضلة</button>
+    </div>
+  </div>
+</section>
+
+<section class="section section-wishlist">
+  <div class="container">
+    <div data-wishlist-page>
+      <div class="compare-loading"><span class="spinner"></span> جاري تحميل المفضلة…</div>
+    </div>
+    <noscript>
+      <div class="empty-state">
+        <h3>المفضلة محتاجة JavaScript</h3>
+        <p>فعّل JavaScript في المتصفح عشان تقدر تحفظ المنتجات في المفضلة، أو تصفح <a href="{{ url_for('shop.shop') }}">كل المنتجات</a>.</p>
+      </div>
+    </noscript>
+  </div>
+</section>
+{% endblock %}

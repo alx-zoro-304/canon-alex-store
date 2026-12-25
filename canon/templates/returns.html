@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs_nav with context %}
+{% block title %}سياسة الاستبدال والاسترجاع | Canon Alex{% endblock %}
+{% block meta_description %}سياسة الاستبدال والاسترجاع في Canon Alex: شروط الاسترجاع خلال 14 يوم، المنتجات غير القابلة للإرجاع، وخطوات طلب الاستبدال.{% endblock %}
+{% block canonical %}{{ site_url }}{{ url_for('content.returns') }}{% endblock %}
+
+{% block content %}
+<section class="page-head page-head-compact">
+  <div class="container">
+    {{ breadcrumbs_nav(breadcrumbs) }}
+    <div class="page-head-row">
+      <div>
+        <span class="kicker">{{ icon('recycle', size=16) }} سياسات المتجر</span>
+        <h1>سياسة الاستبدال والاسترجاع</h1>
+        <p class="page-head-sub">راحتك وثقتك مهمين عندنا — السياسة دي بتوضح إمتى وتقدر تستبدل أو ترجّع المنتج وإزاي.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-policy">
+  <div class="container policy-layout">
+    <div class="policy-main">
+      <div class="policy-card">
+        <h2>{{ icon('shield-check', size=22) }} مدة الاستبدال والاسترجاع</h2>
+        <p>يمكنك طلب الاستبدال أو الاسترجاع خلال <strong>14 يومًا</strong> من تاريخ استلام الطلب (أو من تاريخ الشراء من الفرع) للمنتجات الجديدة والأصلية، بشرط:</p>
+        <ul class="policy-list">
+          <li>{{ icon('check', size=17) }} المنتج بحالته الأصلية وغير مستخدم.</li>
+          <li>{{ icon('check', size=17) }} الكارتونة والملحقات والأدوات والكتالوجات سليمة وكاملة.</li>
+          <li>{{ icon('check', size=17) }} وجود إثبات شراء (فاتورة الطلب أو رقم الطلب).</li>
+        </ul>
+      </div>
+
+      <div class="policy-card">
+        <h2>{{ icon('alert', size=22) }} حالات لا تشملها سياسة الاسترجاع</h2>
+        <ul class="policy-list policy-list-x">
+          <li>{{ icon('x', size=17) }} الأحبار والخراطيش (Ink / Toner) بعد فتح الغلاف أو استخدامها، لاعتبارات تتعلق بالسلامة والصحة.</li>
+          <li>{{ icon('x', size=17) }} المنتجات التي تم تركيبها أو تشغيلها بشكل يمنع إعادة بيعها كمنتج جديد.</li>
+          <li>{{ icon('x', size=17) }} المنتجات المعرضة لعروض تصفية نهائية أو «استعمال خارج» إذا كان العيب موضحًا في وصف المنتج (ومع ذلك تظل ضمانات حسن الحالة قائمة — لو المنتج مختلف عن وصفه أو به عيب غير مذكور، تواصل معنا).</li>
+          <li>{{ icon('x', size=17) }} التلف الناتج عن سوء الاستخدام أو التركيب الخاطئ أو استخدام حبر غير مناسب.</li>
+        </ul>
+      </div>
+
+      <div class="policy-card">
+        <h2>{{ icon('truck', size=22) }} إزاي تطلب استبدال أو استرجاع؟</h2>
+        <ol class="policy-steps">
+          <li><span>1</span><div><strong>تواصل معنا</strong><p>ابعتلنا على واتساب <a href="{{ wa_link }}" target="_blank" rel="noopener" dir="ltr">{{ settings.store_whatsapp }}</a> برقم الطلب وصورة المنتج والكارتونة وسبب الطلب.</p></div></li>
+          <li><span>2</span><div><strong>مراجعة الطلب</strong><p>فريقنا بيراجع طلبك خلال يوم عمل ويرد عليك بخطوات الإرسال أو الاستلام من الفرع.</p></div></li>
+          <li><span>3</span><div><strong>إرسال المنتج</strong><p>تقدر تسلّم المنتج بنفسك في الفرع، أو ترسله مع مندوب الشحن بتكلفة شحن يرجعها لك فريقنا لو الاسترجاع بسبب عيب لدينا.</p></div></li>
+          <li><span>4</span><div><strong>الفحص والاسترداد</strong><p>بعد استلام المنتج وفحصه، هيتعمل الاستبدال أو يُرد المبلغ بنفس طريقة الدفع خلال مدة أقصاها 14 يوم عمل من استلامنا للمنتج.</p></div></li>
+        </ol>
+      </div>
+
+      <div class="policy-card">
+        <h2>{{ icon('card', size=22) }} استرداد المبالغ</h2>
+        <ul class="policy-list">
+          <li>{{ icon('check', size=17) }} الدفع عند الاستلام: استرداد نقدي من الفرع أو تحويل بنكي على حسابك.</li>
+          <li>{{ icon('check', size=17) }} الدفع الإلكتروني (بطاقة / محفظة): الرجوع لنفس وسيلة الدفع عبر بوابة الدفع، وقد يستغرق ظهور المبلغ حسب البنك من 5 إلى 14 يوم عمل.</li>
+          <li>{{ icon('check', size=17) }} التحويل البنكي / إنستاباي: تحويل على نفس الحساب اللي تم منه التحويل.</li>
+        </ul>
+      </div>
+
+      <div class="policy-card">
+        <h2>{{ icon('package', size=22) }} المنتج التالف أو الخطأ</h2>
+        <p>لو وصلك منتج تالف أثناء الشحن أو مختلف عن اللي طلبته، كلّمنا على واتساب أو من <a href="{{ url_for('content.contact') }}">صفحة التواصل</a> خلال 48 ساعة من الاستلام مع صور للمنتج والكارتونة، وهنستبدله على حسابنا أو نرد المبلغ كامل — بالتواصل معاك تختار الأنسب.</p>
+      </div>
+    </div>
+
+    <aside class="policy-side">
+      <div class="summary-card">
+        <h3>محتاج مساعدة؟</h3>
+        <p class="side-lead">فريقنا يساعدك في طلب الاستبدال أو الاسترجاع خطوة بخطوة.</p>
+        <a href="{{ wa_link }}" target="_blank" rel="noopener" class="btn btn-wa btn-block">{{ icon('whatsapp', size=18) }} واتساب</a>
+        <a href="tel:{{ settings.store_phone }}" class="btn btn-outline btn-block">{{ icon('phone', size=17) }} <span dir="ltr">{{ settings.store_phone }}</span></a>
+        <a href="{{ url_for('content.faq') }}" class="btn btn-ghost btn-block">الأسئلة الشائعة</a>
+        <ul class="policy-meta">
+          <li>{{ icon('store', size=17) }} {{ settings.store_address }}</li>
+          <li>{{ icon('clock', size=17) }} {{ settings.store_hours }}</li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

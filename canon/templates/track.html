@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs_nav with context %}
+{% block title %}تتبع طلبك | Canon Alex{% endblock %}
+{% block meta_description %}تابع حالة طلبك وشحنتك من Canon Alex برقم الطلب ورقم الموبايل المسجل في الطلب.{% endblock %}
+{% block canonical %}{{ site_url }}{{ request.path }}{% endblock %}
+
+{% block content %}
+<section class="page-head page-head-track">
+  <div class="container">
+    {{ breadcrumbs_nav(breadcrumbs) }}
+    <div class="page-head-row">
+      <div>
+        <span class="kicker">{{ icon('package', size=16) }} تتبع الطلبات والشحنات</span>
+        <h1>اطمّن على طلبك فين</h1>
+        <p class="page-head-sub">اكتب رقم الطلب ورقم الموبايل اللي استخدمتهم وقت الشراء، وهنعرضلك حالة الطلب وآخر تحديثات الشحنة مع رقم التتبع.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-track">
+  <div class="container track-layout">
+    <div class="track-main">
+      <div class="track-card">
+        <h2>{{ icon('search', size=21) }} بيانات الطلب</h2>
+        {% if error %}
+        <div class="notice notice-error" role="alert">{{ icon('alert', size=18) }}<div>{{ error }}</div></div>
+        {% endif %}
+        <form method="post" action="{{ url_for('checkout.track') }}" class="track-form" novalidate>
+          <input type="hidden" name="_csrf" value="{{ csrf }}">
+          <div class="field">
+            <label for="track-order">رقم الطلب</label>
+            <input type="text" id="track-order" name="order" value="{{ order_number }}" placeholder="CA-26-0001" dir="ltr" required autocomplete="off" autocapitalize="characters" class="input-lg">
+            <small class="field-hint">هتلاقيه في صفحة تأكيد الطلب أو في رسالة التأكيد (بصيغة CA-YY-NNNN).</small>
+          </div>
+          <div class="field">
+            <label for="track-phone">رقم الموبايل المسجل في الطلب</label>
+            <input type="tel" id="track-phone" name="phone" placeholder="01012345678" dir="ltr" required inputmode="tel" autocomplete="tel" class="input-lg">
+          </div>
+          <button type="submit" class="btn btn-red btn-lg btn-block">{{ icon('scan', size=19) }} تتبع الطلب</button>
+        </form>
+        <div class="track-privacy">{{ icon('lock', size=15) }} لحماية خصوصيتك، لازم رقم الموبايل يطابق الطلب عشان تظهر التفاصيل.</div>
+      </div>
+
+      {% if recent %}
+      <div class="track-card recent-orders">
+        <h2>{{ icon('clock-arrow', size=21) }} طلباتك الأخيرة على الجهاز ده</h2>
+        <ul class="recent-list">
+          {% for o in recent %}
+          <li>
+            <div class="ro-info">
+              <strong dir="ltr">{{ o.order_number }}</strong>
+              <small>{{ o.created_at|dt_ar }} • {{ o['items']|sum(attribute='qty') }} قطعة</small>
+            </div>
+            <span class="status-pill status-order-{{ o.order_status }}">{{ ORDER_STATUSES.get(o.order_status, o.order_status) }}</span>
+            <strong class="ro-total">{{ o.total_minor|money }}</strong>
+            <a href="{{ url_for('checkout.order_detail', order_number=o.order_number, token=o.access_token) }}" class="btn btn-outline btn-sm">عرض التفاصيل {{ icon('arrow-left', size=15) }}</a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+
+    <aside class="track-side">
+      <div class="track-help">
+        <h3>{{ icon('info', size=20) }} إزاي بتتبع طلبك؟</h3>
+        <ol class="how-list">
+          <li><span>1</span><div><strong>تم استلام الطلب</strong><p>سجلنا طلبك وحجزنا المنتجات من المخزون.</p></div></li>
+          <li><span>2</span><div><strong>تأكيد وتجهيز</strong><p>فريقنا بيراجع الطلب والدفع ويجهّز المنتجات للتسليم.</p></div></li>
+          <li><span>3</span><div><strong>الشحن والتتبع</strong><p>بنسلّم الشحنة لشركة الشحن ونضيف رقم التتبع في صفحة الطلب.</p></div></li>
+          <li><span>4</span><div><strong>التوصيل</strong><p>المندوب بيتواصل معاك على الموبايل قبل التسليم.</p></div></li>
+        </ol>
+        <div class="track-lost">
+          <p>مش لاقي رقم الطلب أو الموبايل مش مطابق؟</p>
+          <a href="{{ wa_link }}" target="_blank" rel="noopener" class="btn btn-wa btn-block">{{ icon('whatsapp', size=18) }} كلّمنا على واتساب</a>
+          <a href="tel:{{ settings.store_phone }}" class="btn btn-ghost btn-block">{{ icon('phone', size=17) }} <span dir="ltr">{{ settings.store_phone }}</span></a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

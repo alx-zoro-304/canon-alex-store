@@ -1,0 +1,93 @@
+<footer class="site-footer">
+  <div class="footer-top">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand brand-footer" href="{{ url_for('shop.home') }}" aria-label="Canon Alex">
+          <img src="{{ url_for('static', filename='brand/canon-alex-logo-transparent.png') }}" alt="Canon Alex" width="170" height="66" loading="lazy">
+        </a>
+        <p>وجهتك الأولى في الإسكندرية لكل ما يخص الطباعة: طابعات Canon الجديدة والمستعملة كسر زيرو، أحبار أصلية وبديلة، خراطيش وقطع غيار — بخبرة ودعم فني حقيقي.</p>
+        <div class="footer-social">
+          <a href="{{ wa_link }}" target="_blank" rel="noopener" aria-label="واتساب" class="social-btn social-wa">{{ icon('whatsapp', size=20) }}</a>
+          <a href="{{ settings.store_instagram }}" target="_blank" rel="noopener" aria-label="إنستجرام" class="social-btn">{{ icon('instagram', size=20) }}</a>
+          <a href="tel:{{ settings.store_phone }}" aria-label="اتصال" class="social-btn">{{ icon('phone', size=19) }}</a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>تسوق</h4>
+        <ul>
+          <li><a href="{{ url_for('shop.shop') }}">كل المنتجات</a></li>
+          <li><a href="{{ url_for('shop.category', slug='new-printers') }}">برنترات جديدة</a></li>
+          <li><a href="{{ url_for('shop.category', slug='used-printers') }}">برنترات استعمال خارج</a></li>
+          <li><a href="{{ url_for('shop.category', slug='color-printers') }}">برنترات ألوان</a></li>
+          <li><a href="{{ url_for('shop.category', slug='mono-printers') }}">برنترات أبيض وأسود</a></li>
+          <li><a href="{{ url_for('shop.offers') }}">العروض والباقات</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>الأحبار وقطع الغيار</h4>
+        <ul>
+          <li><a href="{{ url_for('shop.category', slug='original-inks') }}">أحبار أصلية</a></li>
+          <li><a href="{{ url_for('shop.category', slug='compatible-inks') }}">أحبار متوافقة</a></li>
+          <li><a href="{{ url_for('shop.category', slug='ink-cartridges') }}">خراطيش حبر</a></li>
+          <li><a href="{{ url_for('shop.category', slug='laser-toners') }}">خراطيش ليزر</a></li>
+          <li><a href="{{ url_for('shop.category', slug='printheads') }}">هيدات طباعة</a></li>
+          <li><a href="{{ url_for('shop.category', slug='maintenance-kits') }}">صناديق صيانة</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>خدمة العملاء</h4>
+        <ul>
+          <li><a href="{{ url_for('shop.finder') }}">دليل الحبر والخراطيش</a></li>
+          <li><a href="{{ url_for('checkout.track') }}">تتبع الطلب</a></li>
+          <li><a href="{{ url_for('content.shipping') }}">الشحن والتوصيل</a></li>
+          <li><a href="{{ url_for('content.returns') }}">الاستبدال والاسترجاع</a></li>
+          <li><a href="{{ url_for('content.faq') }}">الأسئلة الشائعة</a></li>
+          <li><a href="{{ url_for('content.contact') }}">تواصل معنا</a></li>
+        </ul>
+      </div>
+      <div class="footer-col footer-contact">
+        <h4>زورنا في الفرع</h4>
+        <ul class="footer-info">
+          <li>{{ icon('map-pin', size=18) }}<span>{{ settings.store_address }}</span></li>
+          <li>{{ icon('clock', size=18) }}<span>{{ settings.store_hours }}</span></li>
+          <li>{{ icon('whatsapp', size=18) }}<a href="{{ wa_link }}" target="_blank" rel="noopener" dir="ltr">{{ settings.store_whatsapp }}</a></li>
+          <li>{{ icon('phone', size=18) }}<a href="tel:{{ settings.store_phone }}" dir="ltr">{{ settings.store_phone }}</a></li>
+          <li>{{ icon('bank', size=18) }}<a href="{{ url_for('content.about') }}">عن Canon Alex</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-pay">
+    <div class="container footer-pay-inner">
+      <div class="pay-group">
+        <span class="pay-label">طرق الدفع</span>
+        <span class="pay-chip">{{ icon('cash', size=17) }} الدفع عند الاستلام</span>
+        <span class="pay-chip">{{ icon('card', size=17) }} بطاقات بنكية</span>
+        <span class="pay-chip">{{ icon('wallet', size=17) }} محافظ إلكترونية</span>
+        <span class="pay-chip">{{ icon('bank', size=17) }} إنستاباي / تحويل بنكي</span>
+      </div>
+      <div class="pay-group">
+        <span class="pay-label">الشحن</span>
+        <span class="pay-chip">{{ icon('truck', size=17) }} أرامكس</span>
+        <span class="pay-chip">{{ icon('truck', size=17) }} بوبسطة</span>
+        <span class="pay-chip">{{ icon('truck', size=17) }} البريد المصري</span>
+        <span class="pay-chip">{{ icon('store', size=17) }} استلام من سموحة</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="container footer-bottom-inner">
+      <p>© {{ current_year }} Canon Alex — جميع الحقوق محفوظة. الأسعار بالجنيه المصري شاملة الضريبة.</p>
+      <div class="footer-legal">
+        <a href="{{ url_for('content.privacy') }}">الخصوصية</a>
+        <a href="{{ url_for('content.terms') }}">الشروط والأحكام</a>
+        <a href="{{ url_for('admin.login') }}" rel="nofollow">لوحة التحكم</a>
+      </div>
+    </div>
+    <div class="container footer-note">
+      <p>Canon و PIXMA و i-SENSYS علامات تجارية مسجلة لشركة Canon Inc. — Canon Alex متجر بيع منتجات وملحقات Canon في الإسكندرية.</p>
+    </div>
+  </div>
+</footer>

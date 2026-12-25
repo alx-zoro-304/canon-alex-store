@@ -1,0 +1,111 @@
+{# ============ Shared overlay: cart drawer, search, mobile menu ============ #}
+<div class="overlay" data-overlay hidden></div>
+
+<aside class="drawer cart-drawer" id="cart-drawer" aria-hidden="true" aria-label="سلة التسوق">
+  <header class="drawer-head">
+    <div class="drawer-title">{{ icon('cart', size=22) }}<h3>سلة التسوق</h3><span class="drawer-count" data-drawer-count></span></div>
+    <button type="button" class="icon-btn" data-close-drawers aria-label="إغلاق السلة">{{ icon('x', size=22) }}</button>
+  </header>
+  <div class="drawer-body" data-cart-items>
+    <div class="drawer-loading"><span class="spinner"></span></div>
+  </div>
+  <footer class="drawer-foot" data-cart-foot hidden>
+    <div class="drawer-row"><span>الإجمالي الفرعي</span><strong data-cart-subtotal>0 ج.م</strong></div>
+    <div class="drawer-ship-note" data-cart-ship-note></div>
+    <div class="drawer-cta">
+      <a href="{{ url_for('checkout.checkout') }}" class="btn btn-red btn-block btn-lg">إتمام الطلب {{ icon('arrow-left', size=18) }}</a>
+      <a href="{{ url_for('cart.view') }}" class="btn btn-ghost btn-block">عرض السلة</a>
+    </div>
+  </footer>
+</aside>
+
+<div class="search-overlay" id="search-overlay" aria-hidden="true" role="dialog" aria-modal="true" aria-label="البحث في المتجر">
+  <div class="search-panel">
+    <form class="search-form" action="{{ url_for('shop.search') }}" method="get" role="search">
+      <span class="search-ico">{{ icon('search', size=22) }}</span>
+      <input type="search" name="q" id="search-input" placeholder="ابحث عن طابعة، موديل حبر، خرطوشة…" autocomplete="off" aria-label="ابحث في المتجر">
+      <button type="button" class="icon-btn" data-search-close aria-label="إغلاق البحث">{{ icon('x', size=22) }}</button>
+    </form>
+    <div class="search-body" data-search-results>
+      <div class="search-hints">
+        <span class="search-hints-title">الأكثر بحثًا:</span>
+        <a href="{{ url_for('shop.search', q='G3410') }}">G3410</a>
+        <a href="{{ url_for('shop.search', q='G3430') }}">G3430</a>
+        <a href="{{ url_for('shop.search', q='LBP243') }}">LBP243dw</a>
+        <a href="{{ url_for('shop.search', q='490') }}">حبر 490</a>
+        <a href="{{ url_for('shop.search', q='070') }}">خرطوشة 070</a>
+        <a href="{{ url_for('shop.search', q='MF275') }}">MF275dw</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<aside class="drawer mobile-menu" id="mobile-menu" aria-hidden="true" aria-label="قائمة التنقل">
+  <header class="drawer-head">
+    <a class="brand brand-mobile" href="{{ url_for('shop.home') }}">
+      <img src="{{ url_for('static', filename='brand/canon-alex-logo-transparent.png') }}" alt="Canon Alex" width="112" height="44">
+    </a>
+    <button type="button" class="icon-btn" data-close-drawers aria-label="إغلاق القائمة">{{ icon('x', size=22) }}</button>
+  </header>
+  <div class="drawer-body mobile-menu-body">
+    <nav aria-label="قائمة الموبايل">
+      <ul class="mnav">
+        <li><a href="{{ url_for('shop.home') }}">{{ icon('store', size=20) }} الرئيسية</a></li>
+        <li>
+          <details open>
+            <summary>{{ icon('printer', size=20) }} البرنترات {{ icon('chevron-down', size=18) }}</summary>
+            <ul>
+              {% for c in nav_tree if c.slug == 'printers' %}{% for ch in c.children %}
+              <li><a href="{{ url_for('shop.category', slug=ch.slug) }}">{{ ch.name }}<span>{{ ch.product_count }}</span></a></li>
+              {% endfor %}{% endfor %}
+              <li><a href="{{ url_for('shop.category', slug='printers') }}" class="mnav-all">كل البرنترات</a></li>
+            </ul>
+          </details>
+        </li>
+        <li>
+          <details>
+            <summary>{{ icon('droplet', size=20) }} الأحبار والخراطيش {{ icon('chevron-down', size=18) }}</summary>
+            <ul>
+              {% for c in nav_tree if c.slug in ('inks', 'cartridges', 'spare-parts') %}{% for ch in c.children %}
+              <li><a href="{{ url_for('shop.category', slug=ch.slug) }}">{{ ch.name }}<span>{{ ch.product_count }}</span></a></li>
+              {% endfor %}{% endfor %}
+            </ul>
+          </details>
+        </li>
+        <li><a href="{{ url_for('shop.category', slug='new-printers') }}">{{ icon('sparkles', size=20) }} برنترات جديدة</a></li>
+        <li><a href="{{ url_for('shop.category', slug='used-printers') }}">{{ icon('badge-check', size=20) }} استعمال خارج – كسر زيرو</a></li>
+        <li><a href="{{ url_for('shop.offers') }}">{{ icon('tag', size=20) }} العروض والباقات</a></li>
+        <li><a href="{{ url_for('shop.finder') }}">{{ icon('scan', size=20) }} دليل الحبر الذكي</a></li>
+        <li><a href="{{ url_for('checkout.track') }}">{{ icon('package', size=20) }} تتبع طلبك</a></li>
+        <li><a href="{{ url_for('content.about') }}">{{ icon('info', size=20) }} عن Canon Alex</a></li>
+        <li><a href="{{ url_for('content.contact') }}">{{ icon('phone', size=20) }} تواصل معنا</a></li>
+      </ul>
+    </nav>
+  </div>
+  <footer class="drawer-foot mobile-menu-foot">
+    <a href="{{ wa_link }}" target="_blank" rel="noopener" class="btn btn-wa btn-block">{{ icon('whatsapp', size=19) }} تواصل واتساب</a>
+    <a href="tel:{{ settings.store_phone }}" class="btn btn-ghost btn-block">{{ icon('phone', size=18) }} <span dir="ltr">{{ settings.store_phone }}</span></a>
+  </footer>
+</aside>
+
+<nav class="mobile-nav" aria-label="تنقل سريع">
+  <a href="{{ url_for('shop.home') }}" class="{% if request.endpoint == 'shop.home' %}is-active{% endif %}">{{ icon('store', size=21) }}<span>الرئيسية</span></a>
+  <a href="{{ url_for('shop.shop') }}" class="{% if request.endpoint in ('shop.shop', 'shop.category') %}is-active{% endif %}">{{ icon('grid', size=21) }}<span>المتجر</span></a>
+  <a href="{{ url_for('shop.finder') }}" class="mnav-center {% if request.endpoint == 'shop.finder' %}is-active{% endif %}"><span class="mnav-orb">{{ icon('sparkles', size=22) }}</span><span>دليل الحبر</span></a>
+  <a href="{{ url_for('shop.wishlist') }}" class="{% if request.endpoint == 'shop.wishlist' %}is-active{% endif %}">{{ icon('heart', size=21) }}<span>المفضلة</span><span class="count-badge" data-wishlist-count hidden>0</span></a>
+  <button type="button" data-cart-open class="mnav-btn">{{ icon('cart', size=21) }}<span>السلة</span><span class="count-badge" data-cart-count {% if not cart_count %}hidden{% endif %}>{{ cart_count }}</span></button>
+</nav>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="true">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="toast toast-{{ category if category in ('success', 'error', 'info') else 'info' }}" role="status">
+        <span class="toast-ico">{% if category == 'success' %}{{ icon('check', size=18) }}{% elif category == 'error' %}{{ icon('alert', size=18) }}{% else %}{{ icon('info', size=18) }}{% endif %}</span>
+        <span class="toast-msg">{{ message }}</span>
+        <button type="button" class="toast-x" data-toast-close aria-label="إغلاق">{{ icon('x', size=16) }}</button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+</div>
+
+<button type="button" class="to-top" data-to-top aria-label="العودة لأعلى الصفحة">{{ icon('arrow-up', size=20) }}</button>

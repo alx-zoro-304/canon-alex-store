@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs_nav with context %}
+{% block title %}مقارنة المنتجات | Canon Alex{% endblock %}
+{% block meta_description %}قارن بين مواصفات وأسعار طابعات وأحبار وخراطيش Canon قبل الشراء — حتى 4 منتجات جنب بعض.{% endblock %}
+{% block canonical %}{{ site_url }}{{ url_for('shop.compare') }}{% endblock %}
+
+{% block content %}
+<section class="page-head page-head-compact">
+  <div class="container">
+    {{ breadcrumbs_nav(breadcrumbs) }}
+    <div class="page-head-row">
+      <div>
+        <span class="kicker">{{ icon('compare', size=16) }} مقارنة ذكية</span>
+        <h1>قارن بين المنتجات</h1>
+        <p class="page-head-sub">ضيف لحد 4 منتجات للمقارنة من أي صفحة في المتجر (زرار المقارنة على كارت المنتج) وهنعرضلك المواصفات والأسعار جنب بعض.</p>
+      </div>
+      <button type="button" class="btn btn-ghost" data-compare-clear>{{ icon('trash', size=17) }} مسح المقارنة</button>
+    </div>
+  </div>
+</section>
+
+<section class="section section-compare">
+  <div class="container">
+    <div data-compare-page>
+      <div class="compare-loading"><span class="spinner"></span> جاري تحميل المقارنة…</div>
+    </div>
+    <noscript>
+      <div class="empty-state">
+        <h3>المقارنة محتاجة JavaScript</h3>
+        <p>فعّل JavaScript في المتصفح عشان تقدر تقارن بين المنتجات، أو استخدم <a href="{{ url_for('shop.finder') }}">دليل الحبر الذكي</a> لاختيار المنتجات المناسبة.</p>
+      </div>
+    </noscript>
+  </div>
+</section>
+{% endblock %}

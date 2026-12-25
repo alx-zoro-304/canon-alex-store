@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs_nav with context %}
+{% block title %}الأسئلة الشائعة | Canon Alex{% endblock %}
+{% block meta_description %}أسئلة شائعة عن الطلب والدفع والشحن والضمان واستبدال المنتجات في Canon Alex — الإسكندرية.{% endblock %}
+{% block canonical %}{{ site_url }}{{ url_for('content.faq') }}{% endblock %}
+
+{% block content %}
+<section class="page-head page-head-compact">
+  <div class="container">
+    {{ breadcrumbs_nav(breadcrumbs) }}
+    <div class="page-head-row">
+      <div>
+        <span class="kicker">{{ icon('info', size=16) }} مركز المساعدة</span>
+        <h1>الأسئلة الشائعة</h1>
+        <p class="page-head-sub">جمعنا أكتر الأسئلة اللي بتوصلنا — لو مش لاقي إجابتك، تواصل معنا على واتساب وهنساعدك فورًا.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-faq">
+  <div class="container faq-layout-full">
+    <aside class="faq-side">
+      <nav class="faq-toc" aria-label="أقسام الأسئلة">
+        <a href="#faq-order">{{ icon('shopping-bag', size=18) }} الطلبات والدفع</a>
+        <a href="#faq-ship">{{ icon('truck', size=18) }} الشحن والتوصيل</a>
+        <a href="#faq-products">{{ icon('printer', size=18) }} المنتجات والأحبار</a>
+        <a href="#faq-after">{{ icon('shield-check', size=18) }} الضمان والاستبدال</a>
+      </nav>
+      <div class="faq-help">
+        <h4>لسه عندك سؤال؟</h4>
+        <p>فريق Canon Alex جاهز يرد عليك خلال ساعات العمل.</p>
+        <a href="{{ wa_link }}" target="_blank" rel="noopener" class="btn btn-wa btn-block">{{ icon('whatsapp', size=18) }} اسأل على واتساب</a>
+        <a href="{{ url_for('content.contact') }}" class="btn btn-ghost btn-block">صفحة التواصل</a>
+      </div>
+    </aside>
+
+    <div class="faq-groups">
+      <div class="faq-group" id="faq-order">
+        <h2>{{ icon('shopping-bag', size=22) }} الطلبات والدفع</h2>
+        <details class="faq-item" open>
+          <summary>إيه طرق الدفع المتاحة في المتجر؟ <span class="faq-plus">{{ icon('plus', size=18) }}</span></summary>
+          <p>تقدر تدفع <strong>عند الاستلام</strong> (كاش للمندوب أو في الفرع)، أو <strong>بالبطاقة الائتمانية / بطاقة الخصم</strong> (فيزا، ماستركارد، ميزة)، أو <strong>بالمحفظة الإلكترونية</strong> (فودافون كاش والمحافظ المدعومة)، أو <strong>إنستاباي / تحويل بنكي</strong> على حساب الشركة. الدفع الإلكتروني بيتم عبر بوابة دفع آمنة، ورسوم الدفع عند الاستلام (إن وجدت) بتظهر بوضوح قبل تأكيد الطلب.</p>
+        </details>
+        <details class="faq-item">
+          <summary>هل الدفع الإلكتروني آمن؟ <span class="faq-plus">{{ icon('plus', size=18) }}</span></summary>
+          <p>أيوه — بيانات بطاقتك بتتعالج بالكامل داخل بوابة الدفع المرخصة ومش بتوصل لسيرفرات موقع Canon Alex ومش بنخزنها. الموقع بيستخدم اتصال مشفر ورمز حماية للجلسة (CSRF) لتأمين الطلبات.</p>
+        </details>
+        <details class="faq-item">
+          <summary>إزاي أستخدم كود الخصم؟ <span class="faq-plus">{{ icon('plus', size=18) }}</span></summary>
+          <p>في صفحة <a href="{{ url_for('cart.view') }}">السلة</a> اكتب الكود في خانة «كود الخصم» واضغط تطبيق، وهيتحسب الخصم فورًا ويظهر في ملخص الطلب. كوبون <code>CANON5</code> التجريبي بيدي خصم 5% على الطلبات فوق 1,000 ج.م بحد أقصى 500 ج.م.</p>
+        </details>
+        <details class="faq-item">
+          <summary>أقدر أعدّل أو ألغي طلبي بعد تأكيده؟ <span class="faq-plus">{{ icon('plus', size=18) }}</span></summary>
+          <p>لو الطلب لسه «قيد المراجعة» أو «تم التأكيد» ومش اتبعت للشحن، كلّمنا على واتساب في أسرع وقت وهنحاول نعدّله أو نلغيه. بعد الشحن بنقدر نساعدك في الاستبدال أو الاسترجاع وفق السياسة.</p>
+        </details>
+        <details class="faq-item">
+          <summary>بتقبلوا الطلبات بكميات كبيرة للشركات؟ <span class="faq-plus">{{ icon('plus', size=18) }}</span></summary>
+          <p>أيوه، بنتعامل مع الشركات والمكاتب والمدارس. ابعتلنا على واتساب قائمة بالمنتجات والكميات المطلوبة وهنرجعلك بعرض سعر مناسب حسب الكمية والتوافر.</p>
+        </details>
+      </div>
+
+      <div class="faq-group" id="faq-ship">
+        <h2>{{ icon('truck', size=22) }} الشحن والتوصيل</h2>
+        <details class="faq-item">
+          <summary>بتوصلوا لكل محافظات مصر؟ وبكام؟ <span class="faq-plus">{{ icon('plus', size=18) }}</span></summary>
+          <p>أيوه، بنشحن لكل محافظات مصر عبر <strong>أرامكس</strong> أو <strong>بوبسطة</strong> أو <strong>البريد المصري</strong> — وتقدر كمان تستلم مجانًا من فرعنا في سموحة. تكلفة الشحن بتظهر أوتوماتيك في صفحة الدفع بعد ما تختار المحافظة، ومتوسطة بين 50 و150 ج.م حسب المنطقة وشركة الشحن. راجع <a href="{{ url_for('content.shipping') }}">صفحة الشحن والتوصيل</a> لجدول الأسعار.</p>
+        </details>
+        <details class="faq-item">
+          <summary>الشحن مجاني؟ <span class="faq-plus">{{ icon('plus', size=18) }}</span></summary>
+          <p>أيوه، الشحن مجاني للطلبات التي إجماليها 5,000 ج.م أو أكثر (قبل رسوم الدفع عند الاستلام)، والاستلام من الفرع مجاني دايمًا. هنظهرلك في صفحات المنتج والسلة والدفع كم باقي عشان تاخد شحن مجاني.</p>
+        </details>
+        <details class="faq-item">
+          <summary>الطلب بياخد قد إيه لحد ما يوصل؟ <span class="faq-plus">{{ icon('plus', size=18) }}</span></summary>
+          <p>الاستلام من الفرع عادة خلال ساعتين في ساعات العمل. الشحن داخل الإسكندرية من 1–2 يوم عمل، القاهرة والدلتا من 2–4 أيام عمل، والصعيد والمحافظات البعيدة من 3–7 أيام عمل — المدة المتوقعة بتظهر في صفحة الدفع قبل التأكيد.</p>
+        </details>
+        <details class="faq-item">
+          <summary>إزاي أتابع طلبي بعد الشحن؟ <span class="faq-plus">{{ icon('plus', size=18) }}</span></summary>
+          <p>من صفحة <a href="{{ url_for('checkout.track') }}">تتبع الطلب</a> اكتب رقم الطلب ورقم الموبايل المسجل، وهتشوف حالة الطلب وسجل الشحنة ورقم التتبع. لو الشحنة عند شركة شحن خارجية هيظهرلك رابط تتبعها على موقعهم كمان.</p>
+        </details>
+      </div>
+
+      <div class="faq-group" id="faq-products">
+        <h2>{{ icon('printer', size=22) }} المنتجات والأحبار</h2>
+        <details class="faq-item">
+          <summary>إيه الفرق بين البرنترات الجديدة والاستعمال الخارج كسر زيرو؟ <span class="faq-plus">{{ icon('plus', size=18) }}</span></summary>
+          <p>البرنترات الجديدة بتيجي من Canon بكارتونة وضمان الوكيل. أما «الاستعمال الخارج – كسر زيرو» فهي طابعات ليزر مستوردة مستعملة استعمال خفيف، بتتفحص وتتنضف وتتجرب قبل البيع، وبتوفر سعر اقتصادي مناسب للمكاتب. حالة كل منتج مكتوبة بوضوح على صفحته وفي السلة والفاتورة.</p>
+        </details>
+        <details class="faq-item">
+          <summary>إزاي أعرف الحبر أو الخرطوشة المناسبة لطابعتي؟ <span class="faq-plus">{{ icon('plus', size=18) }}</span></summary>
+          <p>استخدم <a href="{{ url_for('shop.finder') }}">دليل الحبر الذكي</a>: اختار موديل طابعتك من القائمة وهيظهرلك كل الأحبار والخراطيش وقطع الصيانة المتوافقة معاه. ولو موديلك مش موجود، ابعتلنا اسمه أو صورة ملصق الطابعة على واتساب وهنقولك على الحبر الصح.</p>
+        </details>
+        <details class="faq-item">
+          <summary>أيه الفرق بين الحبر الأصلي والمتوافق؟ <span class="faq-plus">{{ icon('plus', size=18) }}</span></summary>
+          <p>الأصلي (Genuine) مصنّع من Canon ومصمم لطابعتك بدقة عالية. المتوافق بديل مصنّع من طرف تاني بنفس المواصفات وبسعر أقل. الاتنين متاحين عندنا وموضّح على كل منتج إذا كان «أصلي» أو «متوافق» عشان تختار اللي يناسب ميزانيتك.</p>
+        </details>
+        <details class="faq-item">
+          <summary>الأسعار على الموقع نهائية؟ <span class="faq-plus">{{ icon('plus', size=18) }}</span></summary>
+          <p>كل الأسعار المعروضة بالجنيه المصري وشاملة الضريبة. بنحاول دايمًا نحدّث الأسعار، وفي حالة أي خطأ واضح في السعر قبل شحن الطلب منحقنا نبلغك ونأكد الطلب قبل التنفيذ أو نلغي ونرد أي مبلغ مدفوع بالكامل.</p>
+        </details>
+      </div>
+
+      <div class="faq-group" id="faq-after">
+        <h2>{{ icon('shield-check', size=22) }} الضمان والاستبدال</h2>
+        <details class="faq-item">
+          <summary>ينفع أستبدل أو أرجّع منتج؟ <span class="faq-plus">{{ icon('plus', size=18) }}</span></summary>
+          <p>المنتجات الجديدة والأصلية قابلة للاستبدال أو الاسترجاع خلال 14 يوم من الاستلام بشرط عدم الاستخدام وسلامة الكارتونة والملحقات، مع إثبات الشراء. الأحبار والخراطيش المفتوحة غير قابلة للإرجاع لاعتبارات الصحة والسلامة إلا لو كانت تالفة من المصدر. راجع <a href="{{ url_for('content.returns') }}">سياسة الاستبدال والاسترجاع</a> للتفاصيل الكاملة.</p>
+        </details>
+        <details class="faq-item">
+          <summary>المنتج وصل تالف أو مختلف عن الطلب؟ <span class="faq-plus">{{ icon('plus', size=18) }}</span></summary>
+          <p>كلّمنا خلال 48 ساعة من الاستلام على واتساب مع صور للمنتج والكارتونة، وهنستبدله بمنتج جديد على حسابنا أو نرد المبلغ كامل حسب رغبتك.</p>
+        </details>
+        <details class="faq-item">
+          <summary>بتقدموا صيانة أو تركيب للطابعات؟ <span class="faq-plus">{{ icon('plus', size=18) }}</span></summary>
+          <p>أيوه، بنساعدك في تشغيل وضبط الطابعة الجديدة وتركيب الأحبار، وكمان بنوفر قطع غيار وقطع صيانة أصلية (هيدات طباعة، صناديق حبر/صيانة). تواصل معنا على واتساب لتفاصيل خدمة الصيانة.</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

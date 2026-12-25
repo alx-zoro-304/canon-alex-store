@@ -1,0 +1,210 @@
+{% extends 'admin/base.html' %}
+{% block title %}الرئيسية{% endblock %}
+{% block page_title %}لوحة التحكم{% endblock %}
+{% block page_sub %}<p>نظرة سريعة على أداء المتجر والطلبات والمخزون.</p>{% endblock %}
+{% block topbar_actions %}
+<a href="{{ url_for('admin.product_new') }}" class="ad-btn ad-btn-red ad-btn-sm">{{ icon('plus', size=16) }} منتج جديد</a>
+{% endblock %}
+
+{% block content %}
+{% set paymob_on = settings.get('paymob_enabled') == '1' and settings.get('paymob_api_key') and settings.get('paymob_integration_id_card') and settings.get('paymob_iframe_id') %}
+{% set bosta_on = settings.get('bosta_enabled') == '1' and settings.get('bosta_api_key') %}
+{% set aramex_on = settings.get('aramex_enabled') == '1' and settings.get('aramex_username') and settings.get('aramex_account_number') %}
+
+<div class="ad-kpis">
+  <div class="ad-kpi ad-kpi-red">
+    <span class="ad-kpi-ico">{{ icon('cash', size=22) }}</span>
+    <div><small>الإيرادات المحصّلة</small><strong>{{ stats.revenue_paid|money }}</strong><span>{{ stats.orders_paid }} طلب مدفوع</span></div>
+  </div>
+  <div class="ad-kpi">
+    <span class="ad-kpi-ico">{{ icon('shopping-bag', size=22) }}</span>
+    <div><small>إجمالي الطلبات</small><strong>{{ stats.orders_total }}</strong><span>{{ stats.orders_open }} مفتوح • {{ stats.orders_shipped }} تم شحنه</span></div>
+  </div>
+  <div class="ad-kpi">
+    <span class="ad-kpi-ico">{{ icon('clock-arrow', size=22) }}</span>
+    <div><small>قيمة الطلبات الجارية</small><strong>{{ stats.revenue_pipeline|money }}</strong><span>متوسط الطلب {{ stats.avg_order|money }}</span></div>
+  </div>
+  <div class="ad-kpi">
+    <span class="ad-kpi-ico">{{ icon('printer', size=22) }}</span>
+    <div><small>المنتجات</small><strong>{{ stats.products_total }}</strong><span>{{ stats.products_low }} مخزون منخفض • {{ stats.products_out }} نفد</span></div>
+  </div>
+  <div class="ad-kpi">
+    <span class="ad-kpi-ico">{{ icon('star', size=22) }}</span>
+    <div><small>تقييمات بانتظار المراجعة</small><strong>{{ stats.reviews_pending }}</strong><span><a href="{{ url_for('admin.reviews') }}">مراجعة التقييمات</a></span></div>
+  </div>
+  <div class="ad-kpi">
+    <span class="ad-kpi-ico">{{ icon('message', size=22) }}</span>
+    <div><small>رسائل غير مقروءة</small><strong>{{ stats.messages_unread }}</strong><span>{{ stats.subscribers }} مشترك في النشرة</span></div>
+  </div>
+</div>
+
+<div class="ad-grid-2">
+  <section class="ad-card ad-chart-card">
+    <div class="ad-card-head">
+      <h2>{{ icon('dashboard', size=19) }} مبيعات آخر 7 أيام</h2>
+      <span class="ad-muted">إجمالي الطلبات غير الملغية</span>
+    </div>
+    <div class="ad-chart" role="img" aria-label="رسم بياني لمبيعات آخر 7 أيام">
+      {% for s in sales %}
+      <div class="ad-bar-col" title="{{ s.day }} — {{ s.orders }} طلب — {{ s.total|money }}">
+        <span class="ad-bar-val">{{ s.total|money if s.total else '' }}</span>
+        <div class="ad-bar-track"><span class="ad-bar" style="height: {{ s.height }}%"></span></div>
+        <span class="ad-bar-label">{{ s.day[5:] }}</span>
+        <small>{{ s.orders }} طلب</small>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="ad-card">
+    <div class="ad-card-head">
+      <h2>{{ icon('settings', size=19) }} حالة التكاملات</h2>
+      <a href="{{ url_for('admin.settings') }}" class="ad-link">إعدادات الدفع والشحن {{ icon('arrow-left', size=15) }}</a>
+    </div>
+    <ul class="ad-integrations">
+      <li>
+        <div><strong>بوابة الدفع Paymob</strong><small>{{ 'مفعلة بالمفاتيح الحقيقية — بطاقات ومحافظ' if paymob_on else 'غير مفعّلة — الطلبات الإلكترونية بتشتغل بالبوابة التجريبية (Demo)' }}</small></div>
+        <span class="ad-badge {{ 'ad-badge-green' if paymob_on else 'ad-badge-amber' }}">{{ 'Live' if paymob_on else 'Demo' }}</span>
+      </li>
+      <li>
+        <div><strong>شحن بوبسطة Bosta</strong><small>{{ 'مفعلة — إنشاء شحنات حقيقية عبر API' if bosta_on else 'غير مفعّلة — الشحنات المحاكاة (Simulated) بتشتغل' }}</small></div>
+        <span class="ad-badge {{ 'ad-badge-green' if bosta_on else 'ad-badge-amber' }}">{{ 'Live' if bosta_on else 'Simulated' }}</span>
+      </li>
+      <li>
+        <div><strong>شحن أرامكس Aramex</strong><small>{{ 'مفعلة — إنشاء شحنات عبر Shipping API v2' if aramex_on else 'غير مفعّلة — الشحنات المحاكاة (Simulated) بتشتغل' }}</small></div>
+        <span class="ad-badge {{ 'ad-badge-green' if aramex_on else 'ad-badge-amber' }}">{{ 'Live' if aramex_on else 'Simulated' }}</span>
+      </li>
+      <li>
+        <div><strong>الدفع عند الاستلام / إنستاباي</strong><small>تأكيد يدوي من صفحة الطلب (تسجيل الدفع أو رفضه).</small></div>
+        <span class="ad-badge ad-badge-blue">Manual</span>
+      </li>
+    </ul>
+    <div class="ad-quick">
+      <a href="{{ url_for('admin.orders', status='pending') }}" class="ad-quick-btn">{{ icon('shopping-bag', size=18) }} طلبات قيد المراجعة</a>
+      <a href="{{ url_for('admin.products', status='low') }}" class="ad-quick-btn">{{ icon('box', size=18) }} مخزون منخفض</a>
+      <a href="{{ url_for('admin.coupons') }}" class="ad-quick-btn">{{ icon('ticket', size=18) }} الكوبونات</a>
+      <a href="{{ url_for('admin.settings', tab='payments') }}" class="ad-quick-btn">{{ icon('card', size=18) }} إعدادات الدفع</a>
+    </div>
+  </section>
+</div>
+
+<div class="ad-grid-2">
+  <section class="ad-card">
+    <div class="ad-card-head">
+      <h2>{{ icon('shopping-bag', size=19) }} أحدث الطلبات</h2>
+      <a href="{{ url_for('admin.orders') }}" class="ad-link">كل الطلبات {{ icon('arrow-left', size=15) }}</a>
+    </div>
+    {% if recent_orders %}
+    <div class="ad-table-wrap">
+      <table class="ad-table">
+        <thead><tr><th>الطلب</th><th>العميل</th><th>الإجمالي</th><th>الدفع</th><th>الحالة</th><th></th></tr></thead>
+        <tbody>
+          {% for o in recent_orders %}
+          <tr>
+            <td><a href="{{ url_for('admin.order_detail', order_id=o.id) }}" class="ad-link" dir="ltr">{{ o.order_number }}</a><small class="ad-block">{{ o.created_at|dt_ar }}</small></td>
+            <td>{{ o.customer_name }}<small class="ad-block" dir="ltr">{{ o.phone|phone_ar }}</small></td>
+            <td><strong>{{ o.total_minor|money }}</strong></td>
+            <td><span class="ad-badge ad-badge-{{ {'paid': 'green', 'pending': 'amber', 'failed': 'red', 'refunded': 'blue'}.get(o.payment_status, 'gray') }}">{{ PAYMENT_STATUSES.get(o.payment_status, o.payment_status) }}</span></td>
+            <td><span class="ad-badge ad-badge-{{ {'pending': 'amber', 'confirmed': 'blue', 'processing': 'blue', 'shipped': 'violet', 'delivered': 'green', 'cancelled': 'red'}.get(o.order_status, 'gray') }}">{{ ORDER_STATUSES.get(o.order_status, o.order_status) }}</span></td>
+            <td><a href="{{ url_for('admin.order_detail', order_id=o.id) }}" class="ad-icon-btn" aria-label="عرض الطلب">{{ icon('eye', size=17) }}</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="ad-empty">{{ icon('shopping-bag', size=34) }}<h3>لسه مفيش طلبات</h3><p>أول ما العملاء يعملوا طلبات هتظهر هنا مع تفاصيل الدفع والشحن.</p></div>
+    {% endif %}
+  </section>
+
+  <section class="ad-card">
+    <div class="ad-card-head">
+      <h2>{{ icon('star', size=19) }} الأكثر بيعًا</h2>
+    </div>
+    {% if top %}
+    <ul class="ad-rank-list">
+      {% for t in top %}
+      <li>
+        <span class="ad-rank">{{ loop.index }}</span>
+        <div class="ad-rank-info"><a href="{{ url_for('shop.product', slug=t.slug) }}" target="_blank" rel="noopener">{{ t.name }}</a><small>{{ t.qty }} قطعة مباعة</small></div>
+        <strong>{{ t.revenue|money }}</strong>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="ad-empty ad-empty-sm">{{ icon('star', size=30) }}<p>لسه مفيش مبيعات مسجلة.</p></div>
+    {% endif %}
+
+    <div class="ad-card-head ad-card-head-sub">
+      <h2>{{ icon('box', size=19) }} تنبيهات المخزون</h2>
+      <a href="{{ url_for('admin.products', status='low') }}" class="ad-link">إدارة المخزون {{ icon('arrow-left', size=15) }}</a>
+    </div>
+    {% if low_stock %}
+    <ul class="ad-stock-list">
+      {% for p in low_stock %}
+      <li>
+        <div><a href="{{ url_for('admin.product_edit', product_id=p.id) }}">{{ p.name }}</a><small>{{ p.slug }}</small></div>
+        <span class="ad-badge {{ 'ad-badge-red' if p.stock_quantity <= 0 else 'ad-badge-amber' }}">{{ 'نفد' if p.stock_quantity <= 0 else 'باقي ' ~ p.stock_quantity }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="ad-muted ad-mb0">المخزون كله في المستوى الآمن.</p>
+    {% endif %}
+  </section>
+</div>
+
+<div class="ad-grid-2">
+  <section class="ad-card">
+    <div class="ad-card-head">
+      <h2>{{ icon('star', size=19) }} تقييمات بانتظار الموافقة</h2>
+      <a href="{{ url_for('admin.reviews') }}" class="ad-link">كل التقييمات {{ icon('arrow-left', size=15) }}</a>
+    </div>
+    {% if pending_reviews %}
+    <ul class="ad-review-list">
+      {% for r in pending_reviews %}
+      <li>
+        <div class="ad-review-head">
+          <strong>{{ r.author }}</strong>
+          <span class="ad-stars" aria-label="تقييم {{ r.rating }} من 5">{% for i in range(r.rating) %}★{% endfor %}</span>
+          <small>{{ r.created_at|dt_ar }}</small>
+        </div>
+        <p class="ad-review-prod">على: <a href="{{ url_for('admin.product_edit', product_id=r.product_id) }}">{{ r.product_name }}</a></p>
+        {% if r.title %}<strong>{{ r.title }}</strong>{% endif %}
+        <p>{{ r.body }}</p>
+        <div class="ad-inline-actions">
+          <form method="post" action="{{ url_for('admin.review_action', review_id=r.id, action='approve') }}"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="ad-btn ad-btn-green ad-btn-xs" type="submit">{{ icon('check', size=14) }} نشر</button></form>
+          <form method="post" action="{{ url_for('admin.review_action', review_id=r.id, action='delete') }}" data-confirm="حذف التقييم نهائيًا؟"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="ad-btn ad-btn-ghost ad-btn-xs" type="submit">{{ icon('trash', size=14) }} حذف</button></form>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="ad-empty ad-empty-sm">{{ icon('check', size=30) }}<p>مفيش تقييمات بانتظار المراجعة.</p></div>
+    {% endif %}
+  </section>
+
+  <section class="ad-card">
+    <div class="ad-card-head">
+      <h2>{{ icon('message', size=19) }} أحدث الرسائل</h2>
+      <a href="{{ url_for('admin.messages') }}" class="ad-link">كل الرسائل {{ icon('arrow-left', size=15) }}</a>
+    </div>
+    {% if messages %}
+    <ul class="ad-msg-list">
+      {% for m in messages %}
+      <li>
+        <div class="ad-msg-head"><strong>{{ m.name }}</strong><span class="ad-badge ad-badge-amber">جديدة</span><small>{{ m.created_at|dt_ar }}</small></div>
+        <p class="ad-msg-sub">{{ m.subject }}</p>
+        <p>{{ m.body|truncate(140, true, '…') }}</p>
+        <div class="ad-inline-actions">
+          <a href="{{ url_for('admin.messages') }}#msg-{{ m.id }}" class="ad-link">عرض الرسالة {{ icon('arrow-left', size=14) }}</a>
+        </div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <div class="ad-empty ad-empty-sm">{{ icon('message', size=30) }}<p>مفيش رسائل جديدة.</p></div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

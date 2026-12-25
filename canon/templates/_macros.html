@@ -1,0 +1,112 @@
+{# ======================= Reusable UI macros ======================= #}
+
+{% macro stars(rating, count=None, size='sm') -%}
+<span class="stars stars-{{ size }}" role="img" aria-label="التقييم {{ '%.1f'|format(rating or 0) }} من 5">
+  <span class="stars-base" aria-hidden="true">★★★★★</span>
+  <span class="stars-fill" style="width: {{ (rating or 0)|rating_width }}%" aria-hidden="true">★★★★★</span>
+</span>
+{%- if count is not none %}<span class="stars-count">{% if count %}({{ count }}){% else %}<span class="muted">جديد</span>{% endif %}</span>{% endif %}
+{%- endmacro %}
+
+{% macro product_card(p, compact=False) -%}
+{% set compare = p.compare_at_minor if (p.compare_at_minor and p.compare_at_minor > p.price_minor) else None %}
+<article class="p-card{% if compact %} p-card-compact{% endif %}" data-product="{{ p.slug }}">
+  <div class="p-card-media">
+    <a href="{{ url_for('shop.product', slug=p.slug) }}" class="p-card-link" aria-label="{{ p.name }}">
+      {% if p.image %}
+      <img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.name }}" loading="lazy" width="480" height="480">
+      {% else %}
+      <span class="img-placeholder">{{ icon('printer', size=48) }}</span>
+      {% endif %}
+    </a>
+    <div class="p-badges">
+      {% if p.condition == 'used' %}<span class="badge badge-ink">استعمال خارج</span>
+      {% elif p.is_new_arrival %}<span class="badge badge-red">جديد</span>{% endif %}
+      {% if compare %}<span class="badge badge-sale">خصم {{ p.discount_percent }}%</span>{% endif %}
+      {% if p.authenticity == 'original' and p.technology not in ('inkjet', 'laser') and p.condition == 'new' and not p.is_new_arrival %}
+        <span class="badge badge-light">أصلي</span>
+      {% endif %}
+    </div>
+    <div class="p-card-actions">
+      <button type="button" class="icon-btn icon-btn-sm" data-wishlist="{{ p.slug }}" aria-label="أضف {{ p.name }} للمفضلة" title="أضف للمفضلة">{{ icon('heart', size=18) }}</button>
+      <button type="button" class="icon-btn icon-btn-sm" data-compare="{{ p.slug }}" aria-label="أضف {{ p.name }} للمقارنة" title="أضف للمقارنة">{{ icon('compare', size=18) }}</button>
+    </div>
+    {% if p.highlight and p.condition != 'used' and not p.is_new_arrival %}
+    <span class="p-ribbon">{{ p.highlight }}</span>
+    {% endif %}
+  </div>
+  <div class="p-card-body">
+    <div class="p-card-cat">{% if p.categories %}{{ p.categories[0].name }}{% else %}منتجات{% endif %}</div>
+    <h3 class="p-card-title"><a href="{{ url_for('shop.product', slug=p.slug) }}">{{ p.name }}</a></h3>
+    {% if not compact %}<p class="p-card-desc">{{ p.short_desc|truncate(78, true, '…') }}</p>{% endif %}
+    <div class="p-card-rating">{{ stars(p.rating, p.review_count) }}</div>
+    <div class="p-card-foot">
+      <div class="p-price">
+        <span class="price-now">{{ p.price_minor|money }}</span>
+        {% if compare %}<s class="price-was">{{ compare|money }}</s>{% endif %}
+      </div>
+      {% if p.in_stock %}
+      <form method="post" action="{{ url_for('cart.add') }}" class="quick-add" data-add-to-cart>
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <input type="hidden" name="slug" value="{{ p.slug }}">
+        <input type="hidden" name="qty" value="1">
+        <button type="submit" class="btn btn-add" aria-label="أضف {{ p.name }} إلى السلة" title="أضف إلى السلة">{{ icon('cart', size=18) }}<span>أضف</span></button>
+      </form>
+      {% else %}
+      <span class="stock-out-pill">نفدت الكمية</span>
+      {% endif %}
+    </div>
+    {% if p.in_stock and p.stock_quantity <= 3 %}
+    <div class="stock-hint"><span class="dot"></span> باقي {{ p.stock_quantity }} قطع فقط</div>
+    {% endif %}
+  </div>
+</article>
+{%- endmacro %}
+
+{% macro pagination_block(pagination) -%}
+{% if pagination.total_pages > 1 %}
+<nav class="pagination" aria-label="تصفح الصفحات">
+  {% if pagination.prev_url %}<a class="page-btn page-arrow" href="{{ pagination.prev_url }}" aria-label="السابق">{{ icon('chevron-right', size=18) }}<span>السابق</span></a>{% endif %}
+  <div class="page-numbers">
+    {% for item in pagination.numbers %}
+      {% if item == '…' %}<span class="page-dots">…</span>
+      {% elif item.current %}<span class="page-num is-current" aria-current="page">{{ item.n }}</span>
+      {% else %}<a class="page-num" href="{{ item.url }}">{{ item.n }}</a>{% endif %}
+    {% endfor %}
+  </div>
+  {% if pagination.next_url %}<a class="page-btn page-arrow" href="{{ pagination.next_url }}" aria-label="التالي"><span>التالي</span>{{ icon('chevron-left', size=18) }}</a>{% endif %}
+</nav>
+{% endif %}
+{%- endmacro %}
+
+{% macro breadcrumbs_nav(items) -%}
+{% if items %}
+<nav class="breadcrumbs" aria-label="مسار التنقل">
+  <ol>
+    <li><a href="{{ url_for('shop.home') }}">الرئيسية</a></li>
+    {% for c in items %}
+      <li>{% if c.url %}<a href="{{ c.url }}">{{ c.name }}</a>{% else %}<span aria-current="page">{{ c.name }}</span>{% endif %}</li>
+    {% endfor %}
+  </ol>
+</nav>
+{% endif %}
+{%- endmacro %}
+
+{% macro price_box(p) -%}
+{% set compare = p.compare_at_minor if (p.compare_at_minor and p.compare_at_minor > p.price_minor) else None %}
+<div class="price-box">
+  <span class="price-now">{{ p.price_minor|money }}</span>
+  {% if compare %}<s class="price-was">{{ compare|money }}</s><span class="badge badge-sale">وفّر {{ (compare - p.price_minor)|money }}</span>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro empty_state(icon_name, title, text, cta_url=None, cta_label=None) -%}
+<div class="empty-state">
+  <div class="empty-icon">{{ icon(icon_name, size=34) }}</div>
+  <h3>{{ title }}</h3>
+  <p>{{ text }}</p>
+  {% if cta_url %}<a href="{{ cta_url }}" class="btn btn-red">{{ cta_label or 'تصفح المتجر' }}</a>{% endif %}
+</div>
+{%- endmacro %}
+
+{% macro field_error(errors, field) -%}{% endmacro %}

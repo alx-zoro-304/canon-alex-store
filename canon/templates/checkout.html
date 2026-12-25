@@ -1,0 +1,212 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs_nav with context %}
+{% block title %}إتمام الطلب | Canon Alex{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block body_class %}no-mobile-nav{% endblock %}
+
+{% block content %}
+{% set f = form or {} %}
+<section class="page-head page-head-compact">
+  <div class="container">
+    {{ breadcrumbs_nav(breadcrumbs) }}
+    <div class="page-head-row">
+      <div><h1>إتمام الطلب</h1></div>
+      <div class="checkout-steps-mini">
+        <span class="is-done">{{ icon('check', size=14) }} السلة</span>
+        <span class="is-current">2. البيانات والدفع</span>
+        <span>3. التأكيد</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-checkout">
+  <div class="container">
+    {% if errors %}
+    <div class="form-errors" role="alert">
+      <strong>{{ icon('alert', size=19) }} راجع البيانات التالية:</strong>
+      <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+    {% for n in notices %}<div class="notice notice-warn">{{ icon('alert', size=18) }} {{ n }}</div>{% endfor %}
+
+    <form method="post" action="{{ url_for('checkout.place_order') }}" class="checkout-layout" data-checkout-form
+          data-payable="{{ pricing.payable_minor }}" novalidate>
+      <input type="hidden" name="_csrf" value="{{ csrf }}">
+
+      <div class="checkout-main">
+        {# ---------- 1. Contact ---------- #}
+        <section class="co-card">
+          <div class="co-card-head"><span class="co-step">1</span><div><h2>بيانات التواصل</h2><p>هنستخدمها لتأكيد الطلب وتحديثات الشحن.</p></div></div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="customer_name">الاسم بالكامل <span class="req">*</span></label>
+              <input type="text" id="customer_name" name="customer_name" value="{{ f.get('customer_name', '') }}" placeholder="مثال: محمد أحمد" required minlength="3" maxlength="80" autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="phone">رقم الموبايل <span class="req">*</span></label>
+              <input type="tel" id="phone" name="phone" value="{{ f.get('phone', '') }}" placeholder="01012345678" required inputmode="tel" dir="ltr" autocomplete="tel" pattern="[0-9+\s-]{10,15}">
+              <small class="field-hint">مصري مكوّن من 11 رقم — هنستخدمه في التواصل وتأكيد الاستلام.</small>
+            </div>
+            <div class="field field-full">
+              <label for="email">البريد الإلكتروني <small>(اختياري)</small></label>
+              <input type="email" id="email" name="email" value="{{ f.get('email', '') }}" placeholder="name@example.com" dir="ltr" autocomplete="email">
+            </div>
+          </div>
+        </section>
+
+        {# ---------- 2. Delivery ---------- #}
+        <section class="co-card">
+          <div class="co-card-head"><span class="co-step">2</span><div><h2>طريقة الاستلام والتوصيل</h2><p>اختار محافظتك وشركة الشحن المناسبة ليك، أو استلم مجانًا من الفرع.</p></div></div>
+          <div class="form-block">
+            <label class="field-label" for="governorate">المحافظة</label>
+            <div class="select-wrap select-lg">
+              <select name="governorate" id="governorate" data-governorate>
+                {% for g in governorates %}
+                <option value="{{ g.name }}" {% if g.name == governorate %}selected{% endif %}>{{ g.name }} — {{ g.zone }}</option>
+                {% endfor %}
+              </select>
+              {{ icon('chevron-down', size=18) }}
+            </div>
+          </div>
+
+          <div class="form-block">
+            <span class="field-label">شركة الشحن / الاستلام</span>
+            <div class="choice-grid" data-carrier-options aria-live="polite">
+              {% for o in shipping_options %}
+              <label class="choice-card {% if o.key == shipping_method %}is-checked{% endif %}">
+                <input type="radio" name="shipping_provider" value="{{ o.key }}" {% if o.key == shipping_method %}checked{% endif %}>
+                <span class="choice-ico">{{ icon('store' if o.key == 'pickup' else 'truck', size=22) }}</span>
+                <span class="choice-body">
+                  <strong>{{ o.label }}</strong>
+                  <small>{{ o.desc }}</small>
+                  <span class="choice-eta">{{ o.eta }}</span>
+                </span>
+                <span class="choice-price">{% if o.price_minor %}{{ o.price_minor|money }}{% else %}<span class="free">مجاني</span>{% endif %}</span>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div class="address-block" data-address-block>
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="city">المدينة / المنطقة <span class="req">*</span></label>
+                <input type="text" id="city" name="city" value="{{ f.get('city', '') }}" placeholder="مثال: سموحة – الإسكندرية" maxlength="80" data-address-input>
+              </div>
+              <div class="field field-full">
+                <label for="address">العنوان بالتفصيل <span class="req">*</span></label>
+                <textarea id="address" name="address" rows="2" placeholder="اسم الشارع، رقم العقار، الدور، علامة مميزة قريبة" maxlength="300" data-address-input>{{ f.get('address', '') }}</textarea>
+              </div>
+            </div>
+          </div>
+          <div class="pickup-note" data-pickup-note hidden>
+            {{ icon('store', size=22) }}
+            <div>
+              <strong>استلام مجاني من فرع Canon Alex – سموحة</strong>
+              <p>{{ settings.store_address }}</p>
+              <small>{{ settings.store_hours }} — هنكلمك على الموبايل أول ما الطلب يكون جاهز للاستلام.</small>
+            </div>
+          </div>
+        </section>
+
+        {# ---------- 3. Payment ---------- #}
+        <section class="co-card">
+          <div class="co-card-head"><span class="co-step">3</span><div><h2>طريقة الدفع</h2><p>اختار الطريقة الأنسب ليك — كل المعاملات الإلكترونية بتتم عبر اتصال مشفر.</p></div></div>
+          {% if payment_methods %}
+          <div class="choice-grid choice-grid-pay">
+            {% for m in payment_methods %}
+            <label class="choice-card choice-pay {% if m.key == payment_method %}is-checked{% endif %}">
+              <input type="radio" name="payment_method" value="{{ m.key }}" data-pay-method {% if m.key == payment_method %}checked{% endif %}>
+              <span class="choice-ico">{{ icon(m.icon, size=22) }}</span>
+              <span class="choice-body">
+                <strong>{{ m.label }}</strong>
+                <small>{{ m.desc }}</small>
+                {% if m.mode == 'paymob' %}<span class="choice-eta choice-secure">{{ icon('lock', size=13) }} بوابة Paymob الآمنة</span>
+                {% elif m.mode == 'demo' %}<span class="choice-eta choice-demo">{{ icon('info', size=13) }} بوابة تجريبية (Demo) — للاختبار بدون خصم حقيقي</span>
+                {% elif m.key == 'instapay' %}<span class="choice-eta">تحويل يدوي — التأكيد بعد المراجعة</span>
+                {% endif %}
+              </span>
+            </label>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="notice notice-warn">{{ icon('alert', size=18) }} لا توجد طرق دفع مفعّلة حاليًا — تواصل معنا على واتساب.</div>
+          {% endif %}
+
+          <div class="wallet-box" data-wallet-box {% if payment_method != 'wallet' %}hidden{% endif %}>
+            <div class="field">
+              <label for="wallet_phone">رقم المحفظة الإلكترونية <span class="req">*</span></label>
+              <input type="tel" id="wallet_phone" name="wallet_phone" value="{{ f.get('wallet_phone', '') }}" placeholder="01xxxxxxxxx" dir="ltr" inputmode="tel">
+              <small class="field-hint">هيتم تحويلك لصفحة المحفظة لإتمام الدفع (أو بوابة تجريبية لو البوابة الحقيقية غير مفعّلة).</small>
+            </div>
+          </div>
+
+          <div class="instapay-box" data-instapay-box {% if payment_method != 'instapay' %}hidden{% endif %}>
+            {{ icon('bank', size=22) }}
+            <div>
+              <strong>التحويل البنكي / إنستاباي</strong>
+              <p>{{ settings.instapay_instructions }}</p>
+            </div>
+          </div>
+
+          <div class="cod-note" data-cod-note {% if payment_method != 'cod' %}hidden{% endif %}>
+            {{ icon('cash', size=20) }}
+            <span>الدفع عند الاستلام: هتدفع للمندوب نقدًا عند وصول الطلب{% if settings.cod_fee_minor|int > 0 %} (رسوم خدمة {{ settings.cod_fee_minor|money }} تُضاف على طلبات التوصيل){% endif %}. <strong>استلام الفرع بدون رسوم.</strong></span>
+          </div>
+        </section>
+
+        {# ---------- 4. Notes ---------- #}
+        <section class="co-card">
+          <div class="co-card-head"><span class="co-step">4</span><div><h2>ملاحظات الطلب</h2><p>أي تفاصيل إضافية تساعدنا في تجهيز طلبك (اختياري).</p></div></div>
+          <div class="field">
+            <label for="notes" class="sr-only">ملاحظات الطلب</label>
+            <textarea id="notes" name="notes" rows="3" placeholder="مثال: لو حبر 490 عايز لون أحمر مش أسود، أو رقم الشقة…" maxlength="500">{{ f.get('notes', '') }}</textarea>
+          </div>
+          <label class="terms-check">
+            <input type="checkbox" name="terms" value="1" {% if f.get('terms') %}checked{% endif %} required>
+            <span class="check-box">{{ icon('check', size=13) }}</span>
+            <span>أوافق على <a href="{{ url_for('content.terms') }}" target="_blank">الشروط والأحكام</a> و<a href="{{ url_for('content.returns') }}" target="_blank">سياسة الاستبدال والاسترجاع</a>.</span>
+          </label>
+        </section>
+      </div>
+
+      {# ---------- Summary ---------- #}
+      <aside class="checkout-summary">
+        <div class="summary-card">
+          <h2>ملخص الطلب <span class="summary-count">{{ items|sum(attribute='qty') }} قطعة</span></h2>
+          <ul class="co-items">
+            {% for it in items %}
+            {% set p = it.product %}
+            <li class="co-item">
+              <a href="{{ url_for('shop.product', slug=p.slug) }}" class="co-item-img">
+                {% if p.image %}<img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.name }}" width="64" height="64" loading="lazy">{% endif %}
+                <span class="co-qty">{{ it.qty }}</span>
+              </a>
+              <div class="co-item-info"><a href="{{ url_for('shop.product', slug=p.slug) }}">{{ p.name }}</a><small>{{ p.price_minor|money }} × {{ it.qty }}</small></div>
+              <strong>{{ it.line_total_minor|money }}</strong>
+            </li>
+            {% endfor %}
+          </ul>
+          <div class="summary-rows">
+            <div class="summary-row"><span>الإجمالي الفرعي</span><strong>{{ totals.subtotal|money }}</strong></div>
+            {% if totals.discount %}
+            <div class="summary-row summary-discount"><span>خصم كوبون <code>{{ pricing.coupon_code }}</code></span><strong>− {{ totals.discount|money }}</strong></div>
+            {% endif %}
+            <div class="summary-row"><span>الشحن <small data-ship-label>{{ selected_ship.label }}</small></span><strong data-sum-shipping class="{% if totals.shipping == 0 %}free{% endif %}">{% if totals.shipping %}{{ totals.shipping|money }}{% else %}مجاني{% endif %}</strong></div>
+            <div class="summary-row" data-sum-cod-row {% if not totals.cod_fee %}hidden{% endif %}><span>رسوم الدفع عند الاستلام</span><strong data-sum-cod>{{ totals.cod_fee|money }}</strong></div>
+          </div>
+          {% if totals.free_threshold and totals.remaining_for_free > 0 and selected_ship.key != 'pickup' %}
+          <div class="free-ship-hint">{{ icon('truck', size=16) }} أضف بـ {{ totals.remaining_for_free|money }} كمان للشحن المجاني (فوق {{ totals.free_threshold|money }}).</div>
+          {% endif %}
+          <div class="summary-total"><span>الإجمالي المطلوب</span><strong data-sum-total>{{ totals.total|money }}</strong></div>
+          <button type="submit" class="btn btn-red btn-lg btn-block" data-submit-btn>تأكيد الطلب {{ icon('arrow-left', size=19) }}</button>
+          <p class="summary-secure">{{ icon('lock', size=15) }} بياناتك محمية ومشفرة — مش بنخزن بيانات بطاقاتك.</p>
+          <div class="summary-trust"><span>{{ icon('truck', size=16) }} توصيل لكل مصر</span><span>{{ icon('store', size=16) }} استلام من سموحة</span></div>
+        </div>
+        <a href="{{ url_for('cart.view') }}" class="btn btn-ghost btn-block back-to-cart">{{ icon('arrow-right', size=17) }} الرجوع لتعديل السلة</a>
+      </aside>
+    </form>
+  </div>
+</section>
+{% endblock %}

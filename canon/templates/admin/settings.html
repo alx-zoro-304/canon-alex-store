@@ -1,0 +1,353 @@
+{% extends 'admin/base.html' %}
+{% block title %}إعدادات المتجر{% endblock %}
+{% block page_title %}إعدادات المتجر{% endblock %}
+{% block page_sub %}<p>بيانات الفرع، طرق الدفع، مفاتيح Paymob، وشركات الشحن (بوبسطة / أرامكس / البريد المصري).</p>{% endblock %}
+
+{% block content %}
+<nav class="ad-tabs" aria-label="أقسام الإعدادات">
+  <a href="{{ url_for('admin.settings', tab='store') }}" class="ad-tab {% if tab == 'store' %}is-active{% endif %}">{{ icon('store', size=17) }} بيانات المتجر</a>
+  <a href="{{ url_for('admin.settings', tab='payments') }}" class="ad-tab {% if tab == 'payments' %}is-active{% endif %}">{{ icon('card', size=17) }} الدفع و Paymob</a>
+  <a href="{{ url_for('admin.settings', tab='shipping') }}" class="ad-tab {% if tab == 'shipping' %}is-active{% endif %}">{{ icon('truck', size=17) }} الشحن وشركاته</a>
+  <a href="{{ url_for('admin.settings', tab='content') }}" class="ad-tab {% if tab == 'content' %}is-active{% endif %}">{{ icon('edit', size=17) }} الصفحة الرئيسية والتقييمات</a>
+  <a href="{{ url_for('admin.settings', tab='account') }}" class="ad-tab {% if tab == 'account' %}is-active{% endif %}">{{ icon('lock', size=17) }} حساب المدير</a>
+</nav>
+
+{% if tab == 'store' %}
+<form method="post" action="{{ url_for('admin.settings') }}" class="ad-form-layout">
+  <input type="hidden" name="_csrf" value="{{ csrf }}">
+  <input type="hidden" name="tab" value="store">
+  <div class="ad-form-main">
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('store', size=19) }} بيانات الفرع والتواصل</h2></div>
+      <div class="ad-form-grid">
+        <div class="ad-field">
+          <label for="store_name">اسم المتجر</label>
+          <input type="text" id="store_name" name="store_name" value="{{ s.get('store_name', '') }}" maxlength="80">
+        </div>
+        <div class="ad-field">
+          <label for="store_governorate">المحافظة الافتراضية</label>
+          <select id="store_governorate" name="store_governorate">
+            {% for g in governorates %}<option value="{{ g.name }}" {% if s.get('store_governorate') == g.name %}selected{% endif %}>{{ g.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="ad-field ad-field-full">
+          <label for="store_tagline">الشعار النصي (Tagline)</label>
+          <input type="text" id="store_tagline" name="store_tagline" value="{{ s.get('store_tagline', '') }}" maxlength="160">
+        </div>
+        <div class="ad-field ad-field-full">
+          <label for="store_address">العنوان الكامل</label>
+          <input type="text" id="store_address" name="store_address" value="{{ s.get('store_address', '') }}" maxlength="220">
+        </div>
+        <div class="ad-field ad-field-full">
+          <label for="store_hours">مواعيد العمل</label>
+          <input type="text" id="store_hours" name="store_hours" value="{{ s.get('store_hours', '') }}" maxlength="160">
+        </div>
+        <div class="ad-field">
+          <label for="store_whatsapp">واتساب (بصيغة دولية بدون +)</label>
+          <input type="text" id="store_whatsapp" name="store_whatsapp" value="{{ s.get('store_whatsapp', '') }}" dir="ltr" maxlength="20" placeholder="201090083377">
+        </div>
+        <div class="ad-field">
+          <label for="store_phone">موبايل الاستعلامات</label>
+          <input type="text" id="store_phone" name="store_phone" value="{{ s.get('store_phone', '') }}" dir="ltr" maxlength="20" placeholder="201150057707">
+        </div>
+        <div class="ad-field">
+          <label for="store_landline">الخط الأرضي</label>
+          <input type="text" id="store_landline" name="store_landline" value="{{ s.get('store_landline', '') }}" dir="ltr" maxlength="20" placeholder="034202002">
+        </div>
+        <div class="ad-field">
+          <label for="store_instagram">رابط إنستجرام</label>
+          <input type="url" id="store_instagram" name="store_instagram" value="{{ s.get('store_instagram', '') }}" dir="ltr" maxlength="200">
+        </div>
+        <div class="ad-field ad-field-full">
+          <label for="store_map_url">رابط الاتجاهات على خرائط Google</label>
+          <input type="url" id="store_map_url" name="store_map_url" value="{{ s.get('store_map_url', '') }}" dir="ltr" maxlength="400">
+        </div>
+        <div class="ad-field ad-field-full">
+          <label for="store_map_embed">رابط خريطة مضمّنة (Embed)</label>
+          <input type="url" id="store_map_embed" name="store_map_embed" value="{{ s.get('store_map_embed', '') }}" dir="ltr" maxlength="500">
+          <small class="ad-hint">بيُستخدم داخل iframe في صفحة «عن المتجر» و«تواصل معنا». اتركه فارغًا لإخفاء الخريطة.</small>
+        </div>
+      </div>
+    </section>
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('truck', size=19) }} قواعد الشحن والدفع عند الاستلام</h2></div>
+      <div class="ad-form-grid ad-form-grid-3">
+        <div class="ad-field">
+          <label for="free_shipping_threshold_minor">حد الشحن المجاني (ج.م)</label>
+          <input type="number" id="free_shipping_threshold_minor" name="free_shipping_threshold_minor" step="0.01" min="0" value="{{ s.get('free_shipping_threshold_minor', '0')|money_plain }}">
+          <small class="ad-hint">0 = تعطيل الشحن المجاني.</small>
+        </div>
+        <div class="ad-field">
+          <label for="cod_fee_minor">رسم الدفع عند الاستلام (ج.م)</label>
+          <input type="number" id="cod_fee_minor" name="cod_fee_minor" step="0.01" min="0" value="{{ s.get('cod_fee_minor', '0')|money_plain }}">
+        </div>
+        <div class="ad-field">
+          <label for="low_stock_threshold">حد تنبيه المخزون المنخفض</label>
+          <input type="number" id="low_stock_threshold" name="low_stock_threshold" step="1" min="0" max="100" value="{{ s.get('low_stock_threshold', '5') }}">
+        </div>
+      </div>
+    </section>
+  </div>
+  <aside class="ad-form-side">
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('info', size=19) }} ملاحظة</h2></div>
+      <p class="ad-muted">التعديلات بتظهر فورًا على المتجر. الأرقام والعنوان بيُستخدمون في الفوتر وصفحات التواصل وفاتورة الطلب. القيم الحالية في هذه النسخة قابلة للتعديل حسب سياسة الفرع.</p>
+      <button type="submit" class="ad-btn ad-btn-red ad-btn-lg ad-btn-block">{{ icon('check', size=18) }} حفظ الإعدادات</button>
+    </section>
+  </aside>
+</form>
+
+{% elif tab == 'payments' %}
+<div class="ad-note ad-note-info">
+  {{ icon('info', size=18) }}
+  <div>
+    <strong>وضع الدفع الحالي:</strong>
+    {% if s.get('paymob_enabled') == '1' and s.get('paymob_api_key') and s.get('paymob_integration_id_card') and s.get('paymob_iframe_id') %}
+    مفاتيح Paymob محفوظة — <strong>بطاقات ومحافظ</strong> هيتوجهوا لبوابة Paymob الحقيقية (Accept API) ولوحة التحكم بتستقبل Webhook على <code dir="ltr">/checkout/paymob/webhook</code>.
+    {% else %}
+    Paymob غير مفعّلة بالكامل — الدفع بالبطاقة/المحفظة بيشتغل حاليًا عبر <strong>بوابة تجريبية (Demo)</strong> لمحاكاة النجاح أو الفشل، والدفع عند الاستلام وإنستاباي بيتأكدوا يدويًا.
+    {% endif %}
+  </div>
+</div>
+
+<form method="post" action="{{ url_for('admin.settings') }}" class="ad-form-layout">
+  <input type="hidden" name="_csrf" value="{{ csrf }}">
+  <input type="hidden" name="tab" value="payments">
+  <div class="ad-form-main">
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('card', size=19) }} طرق الدفع المتاحة للعملاء</h2></div>
+      <div class="ad-checks-col">
+        <label class="ad-check"><input type="checkbox" name="payment_card_enabled" value="1" {% if s.get('payment_card_enabled') == '1' %}checked{% endif %}><span><strong>بطاقات الائتمان/الخصم</strong> — فيزا، ماستركارد، ميزة (عبر Paymob أو البوابة التجريبية)</span></label>
+        <label class="ad-check"><input type="checkbox" name="payment_wallet_enabled" value="1" {% if s.get('payment_wallet_enabled') == '1' %}checked{% endif %}><span><strong>المحافظ الإلكترونية</strong> — فودافون كاش والمحافظ المدعومة</span></label>
+        <label class="ad-check"><input type="checkbox" name="payment_instapay_enabled" value="1" {% if s.get('payment_instapay_enabled') == '1' %}checked{% endif %}><span><strong>إنستاباي / تحويل بنكي</strong> — تأكيد يدوي بعد مراجعة إشعار التحويل</span></label>
+        <label class="ad-check"><input type="checkbox" name="payment_cod_enabled" value="1" {% if s.get('payment_cod_enabled') == '1' %}checked{% endif %}><span><strong>الدفع عند الاستلام</strong> — كاش للمندوب أو في الفرع</span></label>
+      </div>
+      <div class="ad-form-grid ad-mt">
+        <div class="ad-field ad-field-full">
+          <label for="instapay_instructions">تعليمات إنستاباي / التحويل البنكي (تظهر للعميل في صفحة الطلب)</label>
+          <textarea id="instapay_instructions" name="instapay_instructions" rows="4" maxlength="800">{{ s.get('instapay_instructions', '') }}</textarea>
+          <small class="ad-hint">اكتب اسم الحساب، رقم المحفظة/الحساب البنكي، وإنستاباي، وكيفية إرسال إشعار التحويل.</small>
+        </div>
+        <div class="ad-field">
+          <label for="wallet_phone">رقم المحفظة/التحويل الذي يحوّل عليه العميل (اختياري)</label>
+          <input type="text" id="wallet_phone" name="wallet_phone" value="{{ s.get('wallet_phone', '') }}" dir="ltr" maxlength="40" placeholder="01000000000">
+        </div>
+      </div>
+    </section>
+
+    <section class="ad-card">
+      <div class="ad-card-head">
+        <h2>{{ icon('wallet', size=19) }} إعدادات Paymob (Accept API)</h2>
+        <span class="ad-badge {{ 'ad-badge-green' if s.get('paymob_enabled') == '1' else 'ad-badge-gray' }}">{{ 'مفعّلة' if s.get('paymob_enabled') == '1' else 'غير مفعّلة' }}</span>
+      </div>
+      <p class="ad-hint ad-mb">{{ icon('info', size=14) }} المفاتيح بتتجاب من لوحة تاجر Paymob (Settings → Account info / Payment Integrations → Online Card & Wallet). لما تتحفظ المفاتيح صح، الطلبات الجديدة باستخدام البطاقة/المحفظة هتتوجه لصفحة Paymob iframe. الـ Webhook URL اللي تسجله في Paymob: <code dir="ltr">{{ request.url_root }}checkout/paymob/webhook</code></p>
+      <div class="ad-form-grid">
+        <label class="ad-check ad-field-full"><input type="checkbox" name="paymob_enabled" value="1" {% if s.get('paymob_enabled') == '1' %}checked{% endif %}><span><strong>تفعيل Paymob الحقيقية</strong> (لو غير مفعّلة أو المفاتيح ناقصة، بيتم استخدام البوابة التجريبية)</span></label>
+        <div class="ad-field ad-field-full">
+          <label for="paymob_api_key">API Key</label>
+          <input type="text" id="paymob_api_key" name="paymob_api_key" value="{{ s.get('paymob_api_key', '') }}" dir="ltr" maxlength="300" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="ad-field">
+          <label for="paymob_hmac_secret">HMAC Secret</label>
+          <input type="text" id="paymob_hmac_secret" name="paymob_hmac_secret" value="{{ s.get('paymob_hmac_secret', '') }}" dir="ltr" maxlength="300" autocomplete="off" spellcheck="false">
+          <small class="ad-hint">يُستخدم للتحقق من توقيع الـ Webhook (HMAC-SHA512).</small>
+        </div>
+        <div class="ad-field">
+          <label for="paymob_iframe_id">Iframe ID</label>
+          <input type="text" id="paymob_iframe_id" name="paymob_iframe_id" value="{{ s.get('paymob_iframe_id', '') }}" dir="ltr" maxlength="60" inputmode="numeric">
+        </div>
+        <div class="ad-field">
+          <label for="paymob_integration_id_card">Integration ID — بطاقات</label>
+          <input type="text" id="paymob_integration_id_card" name="paymob_integration_id_card" value="{{ s.get('paymob_integration_id_card', '') }}" dir="ltr" maxlength="60" inputmode="numeric">
+        </div>
+        <div class="ad-field">
+          <label for="paymob_integration_id_wallet">Integration ID — محافظ</label>
+          <input type="text" id="paymob_integration_id_wallet" name="paymob_integration_id_wallet" value="{{ s.get('paymob_integration_id_wallet', '') }}" dir="ltr" maxlength="60" inputmode="numeric">
+        </div>
+        <div class="ad-field ad-field-full">
+          <label for="paymob_base_url">Base URL</label>
+          <input type="url" id="paymob_base_url" name="paymob_base_url" value="{{ s.get('paymob_base_url', 'https://accept.paymob.com/api') }}" dir="ltr" maxlength="200">
+        </div>
+      </div>
+    </section>
+  </div>
+  <aside class="ad-form-side">
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('shield-check', size=19) }} تنبيه أمني</h2></div>
+      <p class="ad-muted">المفاتيح تُخزن في قاعدة بيانات المتجر وتظهر فقط لمدير لوحة التحكم. عند النشر الفعلي استخدم HTTPS وفعّل Webhook في Paymob مع HMAC Secret الصحيح لضمان تأكيد الدفع تلقائيًا.</p>
+      <button type="submit" class="ad-btn ad-btn-red ad-btn-lg ad-btn-block">{{ icon('check', size=18) }} حفظ إعدادات الدفع</button>
+    </section>
+  </aside>
+</form>
+
+{% elif tab == 'shipping' %}
+<div class="ad-note ad-note-info">
+  {{ icon('info', size=18) }}
+  <div>
+    <strong>وضع الشحن الحالي:</strong>
+    إنشاء الشحنات بيتم من صفحة تفاصيل الطلب. لو مفاتيح Bosta أو Aramex الحقيقية غير مفعّلة، النظام بينشئ <strong>شحنة محاكاة (Simulated)</strong> برقم تتبع تجريبي لتجربة الدورة كاملة. البريد المصري دائمًا يدوي (تسجّل رقم التتبع الفعلي).
+  </div>
+</div>
+
+<form method="post" action="{{ url_for('admin.settings') }}" class="ad-form-layout">
+  <input type="hidden" name="_csrf" value="{{ csrf }}">
+  <input type="hidden" name="tab" value="shipping">
+  <div class="ad-form-main">
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('truck', size=19) }} بوبسطة Bosta</h2><span class="ad-badge {{ 'ad-badge-green' if s.get('bosta_enabled') == '1' and s.get('bosta_api_key') else 'ad-badge-gray' }}">{{ 'Live' if s.get('bosta_enabled') == '1' and s.get('bosta_api_key') else 'Simulated' }}</span></div>
+      <div class="ad-form-grid">
+        <label class="ad-check ad-field-full"><input type="checkbox" name="bosta_enabled" value="1" {% if s.get('bosta_enabled') == '1' %}checked{% endif %}><span><strong>تفعيل إنشاء شحنات Bosta الحقيقية</strong></span></label>
+        <div class="ad-field ad-field-full">
+          <label for="bosta_api_key">API Key</label>
+          <input type="text" id="bosta_api_key" name="bosta_api_key" value="{{ s.get('bosta_api_key', '') }}" dir="ltr" maxlength="300" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="ad-field">
+          <label for="bosta_city_code">City Code الافتراضي (اختياري)</label>
+          <input type="text" id="bosta_city_code" name="bosta_city_code" value="{{ s.get('bosta_city_code', '') }}" dir="ltr" maxlength="60">
+          <small class="ad-hint">لو فاضي، الكود بيتجاب تلقائيًا حسب محافظة الطلب.</small>
+        </div>
+        <div class="ad-field">
+          <label for="bosta_webhook_secret">Webhook Secret (اختياري)</label>
+          <input type="text" id="bosta_webhook_secret" name="bosta_webhook_secret" value="{{ s.get('bosta_webhook_secret', '') }}" dir="ltr" maxlength="200" autocomplete="off">
+        </div>
+      </div>
+    </section>
+
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('package', size=19) }} أرامكس Aramex</h2><span class="ad-badge {{ 'ad-badge-green' if s.get('aramex_enabled') == '1' and s.get('aramex_username') and s.get('aramex_account_number') else 'ad-badge-gray' }}">{{ 'Live' if s.get('aramex_enabled') == '1' and s.get('aramex_username') and s.get('aramex_account_number') else 'Simulated' }}</span></div>
+      <div class="ad-form-grid">
+        <label class="ad-check ad-field-full"><input type="checkbox" name="aramex_enabled" value="1" {% if s.get('aramex_enabled') == '1' %}checked{% endif %}><span><strong>تفعيل إنشاء شحنات Aramex الحقيقية</strong> (Shipping API v2)</span></label>
+        <div class="ad-field">
+          <label for="aramex_username">Username / Email</label>
+          <input type="text" id="aramex_username" name="aramex_username" value="{{ s.get('aramex_username', '') }}" dir="ltr" maxlength="200" autocomplete="off">
+        </div>
+        <div class="ad-field">
+          <label for="aramex_password">Password</label>
+          <input type="text" id="aramex_password" name="aramex_password" value="{{ s.get('aramex_password', '') }}" dir="ltr" maxlength="200" autocomplete="off">
+        </div>
+        <div class="ad-field">
+          <label for="aramex_account_number">Account Number</label>
+          <input type="text" id="aramex_account_number" name="aramex_account_number" value="{{ s.get('aramex_account_number', '') }}" dir="ltr" maxlength="60" autocomplete="off">
+        </div>
+        <div class="ad-field">
+          <label for="aramex_account_pin">Account PIN</label>
+          <input type="text" id="aramex_account_pin" name="aramex_account_pin" value="{{ s.get('aramex_account_pin', '') }}" dir="ltr" maxlength="60" autocomplete="off">
+        </div>
+        <div class="ad-field">
+          <label for="aramex_account_entity">Account Entity</label>
+          <input type="text" id="aramex_account_entity" name="aramex_account_entity" value="{{ s.get('aramex_account_entity', 'EGY') }}" dir="ltr" maxlength="20">
+        </div>
+        <div class="ad-field">
+          <label for="aramex_account_country_code">Country Code</label>
+          <input type="text" id="aramex_account_country_code" name="aramex_account_country_code" value="{{ s.get('aramex_account_country_code', 'EG') }}" dir="ltr" maxlength="10">
+        </div>
+        <div class="ad-field ad-field-full">
+          <label for="aramex_base_url">Base URL</label>
+          <input type="url" id="aramex_base_url" name="aramex_base_url" value="{{ s.get('aramex_base_url', '') }}" dir="ltr" maxlength="300">
+        </div>
+      </div>
+    </section>
+
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('sliders', size=19) }} وضع الناقل الافتراضي</h2></div>
+      <div class="ad-field">
+        <label for="carrier_mode">عند اختيار العميل لشركة شحن بحاجة لمفاتيح غير مفعّلة</label>
+        <select id="carrier_mode" name="carrier_mode">
+          <option value="auto" {% if s.get('carrier_mode', 'auto') == 'auto' %}selected{% endif %}>تلقائي — شحنة محاكاة (Simulated) لو المفاتيح غير متاحة</option>
+          <option value="live" {% if s.get('carrier_mode') == 'live' %}selected{% endif %}>إجباري Live — إظهار خطأ لو المفاتيح غير مضبوطة</option>
+        </select>
+      </div>
+    </section>
+  </div>
+  <aside class="ad-form-side">
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('info', size=19) }} ملاحظات</h2></div>
+      <ul class="ad-list-tips">
+        <li>أسعار الشحن لكل محافظة (أرامكس / بوبسطة / البريد المصري) محفوظة في جدول المحافظات وتظهر في صفحة «الشحن والتوصيل».</li>
+        <li>شحنات أرامكس تُنشأ عبر <code dir="ltr">ShippingAPI.V2</code> وترجع رقم بوليصة حقيقي.</li>
+        <li>الشحنات المحاكاة تحمل أرقام تتبع تجريبية ببادئة <code>SIM</code> وموضحة كتجريبية للعميل.</li>
+      </ul>
+      <button type="submit" class="ad-btn ad-btn-red ad-btn-lg ad-btn-block">{{ icon('check', size=18) }} حفظ إعدادات الشحن</button>
+    </section>
+  </aside>
+</form>
+
+{% elif tab == 'content' %}
+<form method="post" action="{{ url_for('admin.settings') }}" class="ad-form-layout">
+  <input type="hidden" name="_csrf" value="{{ csrf }}">
+  <input type="hidden" name="tab" value="content">
+  <div class="ad-form-main">
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('sparkles', size=19) }} نصوص الصفحة الرئيسية</h2></div>
+      <div class="ad-form-grid">
+        <div class="ad-field ad-field-full">
+          <label for="hero_eyebrow">سطر فوق العنوان (Eyebrow)</label>
+          <input type="text" id="hero_eyebrow" name="hero_eyebrow" value="{{ s.get('hero_eyebrow', '') }}" maxlength="120">
+        </div>
+        <div class="ad-field">
+          <label for="hero_title">عنوان الهيرو — الجزء الأول</label>
+          <input type="text" id="hero_title" name="hero_title" value="{{ s.get('hero_title', '') }}" maxlength="120">
+        </div>
+        <div class="ad-field">
+          <label for="hero_title_accent">عنوان الهيرو — الجزء الملون</label>
+          <input type="text" id="hero_title_accent" name="hero_title_accent" value="{{ s.get('hero_title_accent', '') }}" maxlength="120">
+        </div>
+        <div class="ad-field ad-field-full">
+          <label for="hero_subtitle">النص تحت العنوان</label>
+          <textarea id="hero_subtitle" name="hero_subtitle" rows="3" maxlength="500">{{ s.get('hero_subtitle', '') }}</textarea>
+        </div>
+        <div class="ad-field ad-field-full">
+          <label for="announcement">شريط الإعلان أعلى الموقع</label>
+          <input type="text" id="announcement" name="announcement" value="{{ s.get('announcement', '') }}" maxlength="200">
+        </div>
+      </div>
+    </section>
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('star', size=19) }} مراجعة التقييمات</h2></div>
+      <div class="ad-checks-col">
+        <label class="ad-check"><input type="checkbox" name="reviews_auto_publish" value="1" {% if s.get('reviews_auto_publish') == '1' %}checked{% endif %}><span><strong>نشر التقييمات تلقائيًا</strong> — لو غير مفعّل (الافتراضي) التقييمات بتظهر بعد موافقة المدير من صفحة «التقييمات».</span></label>
+      </div>
+      <p class="ad-hint ad-mt">{{ icon('info', size=14) }} سياسة النشر الافتراضية هنا هي «مراجعة قبل النشر» لمنع السبام، وهي اختلاف بسيط موثق عن الإعداد الموجود في بيانات المصدر.</p>
+    </section>
+  </div>
+  <aside class="ad-form-side">
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('eye', size=19) }} معاينة</h2></div>
+      <p class="ad-muted">التعديلات بتطبق فورًا على الصفحة الرئيسية. لو تركت حقل فاضي، هيظهر النص الافتراضي في القالب.</p>
+      <button type="submit" class="ad-btn ad-btn-red ad-btn-lg ad-btn-block">{{ icon('check', size=18) }} حفظ المحتوى</button>
+    </section>
+  </aside>
+</form>
+
+{% else %}
+<div class="ad-form-layout">
+  <div class="ad-form-main">
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('lock', size=19) }} تغيير كلمة مرور المدير</h2></div>
+      <form method="post" action="{{ url_for('admin.account') }}" class="ad-form-stack" style="max-width: 480px;">
+        <input type="hidden" name="_csrf" value="{{ csrf }}">
+        <div class="ad-field">
+          <label for="current_password">كلمة المرور الحالية</label>
+          <input type="password" id="current_password" name="current_password" required autocomplete="current-password">
+        </div>
+        <div class="ad-field">
+          <label for="new_password">كلمة المرور الجديدة (8 أحرف على الأقل)</label>
+          <input type="password" id="new_password" name="new_password" required minlength="8" autocomplete="new-password">
+        </div>
+        <button type="submit" class="ad-btn ad-btn-red">{{ icon('check', size=17) }} تحديث كلمة المرور</button>
+      </form>
+    </section>
+  </div>
+  <aside class="ad-form-side">
+    <section class="ad-card">
+      <div class="ad-card-head"><h2>{{ icon('shield-check', size=19) }} معلومات الحساب</h2></div>
+      <ul class="ad-list-tips">
+        <li>اسم المستخدم الحالي: <strong dir="ltr">{{ g.admin.username }}</strong></li>
+        <li>بيانات الدخول الافتراضية للتجربة: <code>admin</code> / <code>canon1234</code> — غيّرها قبل النشر.</li>
+        <li>في الإنتاج يمكن ضبط <code>ADMIN_USERNAME</code> و<code>ADMIN_PASSWORD</code> عبر متغيرات البيئة عند أول تهيئة لقاعدة البيانات.</li>
+      </ul>
+    </section>
+  </aside>
+</div>
+{% endif %}
+{% endblock %}

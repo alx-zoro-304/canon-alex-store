@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import product_card, breadcrumbs_nav, empty_state with context %}
+{% block title %}العروض والباقات | Canon Alex{% endblock %}
+{% block meta_description %}عروض Canon Alex: كوبون CANON5 بخصم 5% على الطلبات فوق 1,000 ج.م، باقات توفير وأحبار بأسعار مميزة مع شحن لكل محافظات مصر.{% endblock %}
+{% block canonical %}{{ site_url }}{{ url_for('shop.offers') }}{% endblock %}
+
+{% block content %}
+<section class="page-head page-head-offers">
+  <div class="container">
+    {{ breadcrumbs_nav(breadcrumbs) }}
+    <div class="offers-hero">
+      <div class="offers-hero-copy">
+        <span class="eyebrow eyebrow-light">{{ icon('tag', size=16) }} عروض وتوفير</span>
+        <h1>وفّر أكتر على أحبارك وطابعاتك</h1>
+        <p>باقات مختارة بعناية، وأحبار بأسعار تبدأ من أول خانة — وكمان كوبون خصم إضافي على كل طلب فوق 1,000 ج.م.</p>
+        <div class="offers-hero-cta">
+          <a href="{{ url_for('shop.category', slug='offers') }}" class="btn btn-white btn-lg">تصفح باقات العروض {{ icon('arrow-left', size=18) }}</a>
+          <a href="{{ url_for('shop.category', slug='offers') }}" class="btn btn-wa-outline btn-lg">{{ icon('tag', size=18) }} باقات العروض</a>
+        </div>
+      </div>
+      <div class="coupon-ticket" aria-label="كوبون الخصم">
+        <div class="ct-edge ct-edge-top"></div>
+        <span class="ct-label">كود الخصم</span>
+        <strong class="ct-code" dir="ltr">CANON5</strong>
+        <span class="ct-desc">خصم <b>5%</b> إضافي على الطلبات فوق <b>1,000 ج.م</b></span>
+        <span class="ct-max">بحد أقصى خصم 500 ج.م</span>
+        <button type="button" class="btn btn-ink btn-sm" data-copy="CANON5">{{ icon('copy', size=16) }} نسخ الكود</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="kicker">باقات وعروض</span>
+        <h2 class="section-title">عروض مختارة من Canon Alex</h2>
+        <p class="section-sub">منتجات وباقات بأسعار مخفضة — الكميات محدودة، اطلب دلوقتي.</p>
+      </div>
+    </div>
+    {% if offers_products %}
+    <div class="products-grid products-grid-4">
+      {% for p in offers_products %}{{ product_card(p) }}{% endfor %}
+    </div>
+    {% else %}
+    {{ empty_state('tag', 'مفيش عروض حالية', 'شوف كل المنتجات أو تواصل معنا على واتساب لمعرفة أحدث العروض.', url_for('shop.shop'), 'تصفح المتجر') }}
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="kicker">أوفر أسعار الأحبار</span>
+        <h2 class="section-title">أحبار وخراطيش تبدأ من أسعار اقتصادية</h2>
+        <p class="section-sub">أحبار أصلية ومتوافقة بأسعار اقتصادية تبدأ من 160 ج.م — اختار اللي يناسب موديل طابعتك.</p>
+      </div>
+      <a href="{{ url_for('shop.category', slug='inks') }}" class="link-more">كل الأحبار {{ icon('arrow-left', size=16) }}</a>
+    </div>
+    <div class="products-grid products-grid-4">
+      {% for p in ink_deals %}{{ product_card(p) }}{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="offers-how">
+      <div class="oh-head">
+        <span class="kicker">إزاي تستفيد بالعرض؟</span>
+        <h2 class="section-title">3 خطوات بسيطة للخصم</h2>
+      </div>
+      <div class="oh-grid">
+        <div class="oh-card"><span class="oh-num">1</span><h3>أضف للسلة</h3><p>اختار منتجاتك بحيث يكون الإجمالي 1,000 ج.م أو أكثر.</p></div>
+        <div class="oh-card"><span class="oh-num">2</span><h3>طبّق كوبون CANON5</h3><p>في صفحة السلة أو صفحة الدفع اكتب الكود واضغط تطبيق.</p></div>
+        <div class="oh-card"><span class="oh-num">3</span><h3>استمتع بالخصم</h3><p>هيظهر الخصم فورًا في ملخص الطلب، وبيتطبق على إجمالي السلة بعد أي خصومات.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

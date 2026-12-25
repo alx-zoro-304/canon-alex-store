@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import product_card, pagination_block, breadcrumbs_nav, empty_state with context %}
+{% set meta_title = list_title ~ ' | Canon Alex' %}
+{% block title %}{{ list_title }} | Canon Alex{% endblock %}
+{% block meta_description %}{{ list_subtitle or ('تسوق ' ~ list_title ~ ' من Canon Alex في سموحة، الإسكندرية — أسعار واضحة وشحن لكل محافظات مصر.') }}{% endblock %}
+{% block canonical %}{{ site_url }}{{ request.path }}{% if q %}?q={{ q|urlencode }}{% endif %}{% endblock %}
+{% block robots %}{% if q or clean %}<meta name="robots" content="noindex, follow">{% else %}<meta name="robots" content="index, follow">{% endif %}{% endblock %}
+
+{% block content %}
+{% set filter_titles = {'condition': 'حالة المنتج', 'technology': 'النوع / التقنية', 'color_mode': 'الألوان', 'authenticity': 'الأصالة', 'function': 'الوظائف', 'connectivity': 'الاتصال'} %}
+<section class="page-head page-head-listing">
+  <div class="container">
+    {{ breadcrumbs_nav(breadcrumbs) }}
+    <div class="page-head-row">
+      <div>
+        <h1>{{ list_title }}</h1>
+        {% if list_subtitle %}<p class="page-head-sub">{{ list_subtitle }}</p>{% endif %}
+      </div>
+      <span class="count-pill">{{ total }} منتج</span>
+    </div>
+    {% if category and child_cats %}
+    <div class="quick-cats" aria-label="أقسام فرعية">
+      <a href="{{ url_for('shop.category', slug=category.slug) }}" class="quick-cat {% if not clean.get('cat') %}is-active{% endif %}">الكل</a>
+      {% for c in child_cats %}
+      <a href="{{ url_for('shop.category', slug=c.slug) }}" class="quick-cat">{{ c.name }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section-listing">
+  <div class="container listing-layout">
+    <aside class="filters" id="filters" aria-label="تصفية المنتجات">
+      <form method="get" action="{{ url_for(endpoint, **view_args) }}" class="filter-form" data-filter-form>
+        {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+        {% if sort != 'popular' %}<input type="hidden" name="sort" value="{{ sort }}">{% endif %}
+        <div class="filters-head">
+          <h2>{{ icon('filter', size=19) }} تصفية النتائج</h2>
+          <button type="button" class="btn-link filters-close" data-filters-close>إغلاق {{ icon('x', size=16) }}</button>
+        </div>
+
+        {% if child_cats %}
+        <div class="filter-group">
+          <h3>الأقسام</h3>
+          <ul class="subcat-list">
+            {% for c in child_cats %}
+            <li><a href="{{ url_for('shop.category', slug=c.slug, **({'sort': sort} if sort != 'popular' else {})) }}" class="{% if category and c.slug == category.slug %}is-active{% endif %}"><span>{{ c.name }}</span><small>{{ c.product_count }}</small></a></li>
+            {% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        {% for param, (labels, key) in filter_sets.items() %}
+        {% set selected = clean.get(param, []) %}
+        {% if facets[key].values()|select|list|length > 0 %}
+        <div class="filter-group">
+          <h3>{{ filter_titles[param] }}</h3>
+          {% for value, label in labels.items() %}
+          {% set cnt = facets[key].get(value, 0) %}
+          {% set is_sel = value in selected %}
+          {% if cnt or is_sel %}
+          <label class="check-row">
+            <input type="checkbox" name="{{ param }}" value="{{ value }}" {% if is_sel %}checked{% endif %}>
+            <span class="check-box">{{ icon('check', size=13) }}</span>
+            <span class="check-label">{{ label }}</span>
+            <span class="check-count">{{ cnt }}</span>
+          </label>
+          {% endif %}
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% endfor %}
+
+        <div class="filter-group">
+          <h3>السعر (ج.م)</h3>
+          <div class="price-inputs">
+            <input type="number" name="min_price" min="0" step="50" placeholder="من" value="{{ price_inputs.min }}" inputmode="numeric" aria-label="أقل سعر">
+            <span>—</span>
+            <input type="number" name="max_price" min="0" step="50" placeholder="إلى" value="{{ price_inputs.max }}" inputmode="numeric" aria-label="أعلى سعر">
+          </div>
+          <button type="submit" class="btn btn-outline btn-sm btn-block">تطبيق السعر</button>
+        </div>
+
+        <div class="filter-group">
+          <h3>مميزات إضافية</h3>
+          {% for flag, label in flag_labels.items() %}
+          <label class="check-row">
+            <input type="checkbox" name="{{ flag }}" value="1" {% if clean.get(flag) %}checked{% endif %}>
+            <span class="check-box">{{ icon('check', size=13) }}</span>
+            <span class="check-label">{{ label }}</span>
+          </label>
+          {% endfor %}
+        </div>
+
+        <div class="filters-actions">
+          <button type="submit" class="btn btn-red btn-block filters-apply">عرض النتائج</button>
+          <a href="{{ clear_url }}" class="btn btn-ghost btn-block">مسح الكل</a>
+        </div>
+      </form>
+    </aside>
+
+    <div class="listing-main">
+      <div class="listing-toolbar">
+        <button type="button" class="btn btn-outline filters-toggle" data-filters-open>{{ icon('filter', size=18) }} الفلاتر {% if chips %}<span class="count-badge">{{ chips|length }}</span>{% endif %}</button>
+        <div class="toolbar-info">عرض <strong>{{ products|length }}</strong> من <strong>{{ total }}</strong> منتج</div>
+        <form method="get" action="{{ url_for(endpoint, **view_args) }}" class="toolbar-sort" data-auto-form>
+          {% for k, v in hidden_inputs %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+          {% if price_inputs.min %}<input type="hidden" name="min_price" value="{{ price_inputs.min }}">{% endif %}
+          {% if price_inputs.max %}<input type="hidden" name="max_price" value="{{ price_inputs.max }}">{% endif %}
+          <label for="sort-select">ترتيب حسب:</label>
+          <div class="select-wrap">
+            <select name="sort" id="sort-select" data-auto-submit>
+              {% for val, label in sort_options %}<option value="{{ val }}" {% if val == sort %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+            {{ icon('chevron-down', size=16) }}
+          </div>
+          <noscript><button type="submit" class="btn btn-sm btn-outline">ترتيب</button></noscript>
+        </form>
+      </div>
+
+      {% if chips %}
+      <div class="active-chips">
+        <span class="chips-label">الفلاتر المطبقة:</span>
+        {% for chip in chips %}
+        <a class="chip" href="{{ chip.remove_url }}">{{ chip.label }} {{ icon('x', size=14) }}</a>
+        {% endfor %}
+        <a href="{{ clear_url }}" class="chip chip-clear">مسح الكل</a>
+      </div>
+      {% endif %}
+
+      {% if products %}
+      <div class="products-grid products-grid-3" id="products-grid">
+        {% for p in products %}{{ product_card(p) }}{% endfor %}
+      </div>
+      {{ pagination_block(pagination) }}
+      {% else %}
+      {{ empty_state('search', 'لا توجد منتجات مطابقة', 'جرّب تعديل الفلاتر أو ابحث بكلمة مختلفة، أو تواصل معنا على واتساب ونساعدك تلاقي اللي محتاجه.', clear_url, 'مسح الفلاتر') }}
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

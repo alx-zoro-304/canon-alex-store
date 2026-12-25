@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs_nav with context %}
+{% block title %}تواصل معنا — Canon Alex سموحة، الإسكندرية{% endblock %}
+{% block meta_description %}تواصل مع فريق Canon Alex: واتساب، تليفون، أو زيارة الفرع في سموحة – الإسكندرية. ابعتلنا استفسارك وهنرد عليك في أقرب وقت.{% endblock %}
+{% block canonical %}{{ site_url }}{{ url_for('content.contact') }}{% endblock %}
+
+{% block content %}
+<section class="page-head page-head-contact">
+  <div class="container">
+    {{ breadcrumbs_nav(breadcrumbs) }}
+    <div class="page-head-row">
+      <div>
+        <span class="kicker">{{ icon('headphones', size=16) }} خدمة العملاء والدعم الفني</span>
+        <h1>تواصل معنا</h1>
+        <p class="page-head-sub">عندك سؤال عن طابعة، حبر، طلب لسه مش متأكد منه، أو محتاج مساعدة؟ فريقنا جاهز يساعدك.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-contact">
+  <div class="container contact-layout">
+    <div class="contact-main">
+      {% if sent %}
+      <div class="contact-sent" role="status">
+        <span class="cs-ico">{{ icon('check', size=30) }}</span>
+        <div>
+          <h2>وصلتنا رسالتك — شكرًا لتواصلك!</h2>
+          <p>فريق Canon Alex هيراجع رسالتك ويرد عليك على بيانات التواصل اللي كتبتها في أسرع وقت خلال ساعات العمل.</p>
+          <div class="cs-actions">
+            <a href="{{ url_for('shop.shop') }}" class="btn btn-red">تصفح المتجر</a>
+            <a href="{{ wa_link }}" target="_blank" rel="noopener" class="btn btn-wa">{{ icon('whatsapp', size=18) }} للرد الأسرع: واتساب</a>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="contact-form-card">
+        <h2>{{ icon('message', size=22) }} ابعتلنا رسالة</h2>
+        {% if errors %}
+        <div class="form-errors" role="alert">
+          <strong>{{ icon('alert', size=18) }} راجع البيانات:</strong>
+          <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+        </div>
+        {% endif %}
+        <form method="post" action="{{ url_for('content.contact') }}" class="contact-form" novalidate>
+          <input type="hidden" name="_csrf" value="{{ csrf }}">
+          <div class="hp-field" aria-hidden="true">
+            <label for="website">اترك الخانة دي فاضية</label>
+            <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+          </div>
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="ct-name">الاسم بالكامل <span class="req">*</span></label>
+              <input type="text" id="ct-name" name="name" value="{{ form.get('name', '') }}" placeholder="اسمك" required minlength="3" maxlength="80" autocomplete="name">
+            </div>
+            <div class="field">
+              <label for="ct-phone">رقم الموبايل</label>
+              <input type="tel" id="ct-phone" name="phone" value="{{ form.get('phone', '') }}" placeholder="01012345678" dir="ltr" inputmode="tel" autocomplete="tel">
+            </div>
+            <div class="field">
+              <label for="ct-email">البريد الإلكتروني</label>
+              <input type="email" id="ct-email" name="email" value="{{ form.get('email', '') }}" placeholder="name@example.com" dir="ltr" autocomplete="email">
+            </div>
+            <div class="field">
+              <label for="ct-subject">موضوع الرسالة</label>
+              <select id="ct-subject" name="subject">
+                {% for s in ['استفسار عن منتج', 'طلب أو شحنة', 'دعم فني وصيانة', 'شكوى أو اقتراح', 'استفسار عام'] %}
+                <option value="{{ s }}" {% if form.get('subject') == s %}selected{% endif %}>{{ s }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="field field-full">
+              <label for="ct-body">تفاصيل الرسالة <span class="req">*</span></label>
+              <textarea id="ct-body" name="body" rows="5" placeholder="اكتب تفاصيل استفسارك… لو استفسار عن منتج اكتب موديل طابعتك أو اسم المنتج." required minlength="10" maxlength="2000">{{ form.get('body', '') }}</textarea>
+            </div>
+          </div>
+          <p class="form-note">لازم يكون فيه رقم موبايل أو بريد إلكتروني عشان نقدر نرد عليك.</p>
+          <button type="submit" class="btn btn-red btn-lg">{{ icon('mail', size=19) }} إرسال الرسالة {{ icon('arrow-left', size=18) }}</button>
+        </form>
+      </div>
+    </div>
+
+    <aside class="contact-side">
+      <div class="contact-card">
+        <h3>بيانات التواصل المباشر</h3>
+        <ul class="contact-channels">
+          <li>
+            <span class="cc-ico cc-wa">{{ icon('whatsapp', size=22) }}</span>
+            <div><strong>واتساب</strong><a href="{{ wa_link }}" target="_blank" rel="noopener" dir="ltr">{{ settings.store_whatsapp }}</a><small>أسرع طريقة للرد — الطلبات والاستفسارات</small></div>
+          </li>
+          <li>
+            <span class="cc-ico">{{ icon('phone', size=22) }}</span>
+            <div><strong>الموبايل / الاستعلامات</strong><a href="tel:{{ settings.store_phone }}" dir="ltr">{{ settings.store_phone }}</a></div>
+          </li>
+          <li>
+            <span class="cc-ico">{{ icon('phone', size=22) }}</span>
+            <div><strong>الخط الأرضي</strong><a href="tel:{{ settings.store_landline }}" dir="ltr">{{ settings.store_landline }}</a></div>
+          </li>
+          <li>
+            <span class="cc-ico">{{ icon('map-pin', size=22) }}</span>
+            <div><strong>العنوان</strong><span>{{ settings.store_address }}</span></div>
+          </li>
+          <li>
+            <span class="cc-ico">{{ icon('clock', size=22) }}</span>
+            <div><strong>مواعيد العمل</strong><span>{{ settings.store_hours }}</span></div>
+          </li>
+          <li>
+            <span class="cc-ico">{{ icon('instagram', size=22) }}</span>
+            <div><strong>إنستجرام</strong><a href="{{ settings.store_instagram }}" target="_blank" rel="noopener">@canonalex2024</a></div>
+          </li>
+        </ul>
+        <div class="contact-card-cta">
+          <a href="{{ wa_link }}" target="_blank" rel="noopener" class="btn btn-wa btn-block">{{ icon('whatsapp', size=18) }} افتح محادثة واتساب</a>
+          <a href="{{ settings.store_map_url }}" target="_blank" rel="noopener" class="btn btn-outline btn-block">{{ icon('map-pin', size=17) }} الاتجاهات للفرع</a>
+        </div>
+      </div>
+      <div class="contact-map">
+        <iframe title="موقع Canon Alex على الخريطة" src="{{ settings.store_map_embed }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

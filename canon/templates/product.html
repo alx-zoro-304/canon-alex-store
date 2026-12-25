@@ -1,0 +1,296 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import product_card, breadcrumbs_nav, stars, price_box with context %}
+{% block title %}{{ p.name }} — {{ p.price_minor|money }} | Canon Alex{% endblock %}
+{% block meta_description %}{{ p.short_desc|truncate(155, true, '…') }} — متوفر في Canon Alex بسموحة، الإسكندرية.{% endblock %}
+{% block canonical %}{{ site_url }}{{ url_for('shop.product', slug=p.slug) }}{% endblock %}
+{% block og_image %}{% if p.image %}{{ site_url }}{{ url_for('static', filename=p.image) }}{% else %}{{ site_url }}{{ url_for('static', filename='brand/canon-alex-logo.png') }}{% endif %}{% endblock %}
+{% block head %}
+<script type="application/ld+json">{{ jsonld|tojson }}</script>
+{% endblock %}
+
+{% block content %}
+{% set compare = p.compare_at_minor if (p.compare_at_minor and p.compare_at_minor > p.price_minor) else None %}
+<section class="page-head page-head-compact">
+  <div class="container">{{ breadcrumbs_nav(breadcrumbs) }}</div>
+</section>
+
+<section class="section section-product" data-product-page data-price-minor="{{ p.price_minor }}">
+  <div class="container">
+    <div class="product-top">
+      {# ---------- Gallery ---------- #}
+      <div class="product-gallery" data-gallery>
+        <div class="gallery-main">
+          {% if p.image %}
+          <img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.name }}" id="gallery-main-img" width="700" height="700" fetchpriority="high">
+          {% else %}
+          <span class="img-placeholder">{{ icon('printer', size=80) }}</span>
+          {% endif %}
+          <div class="p-badges p-badges-lg">
+            {% if p.condition == 'used' %}<span class="badge badge-ink">استعمال خارج – كسر زيرو</span>{% else %}<span class="badge badge-light">جديد</span>{% endif %}
+            {% if p.authenticity == 'original' %}<span class="badge badge-green">{{ icon('shield-check', size=13) }} أصلي Canon</span>{% else %}<span class="badge badge-amber">{{ icon('recycle', size=13) }} متوافق</span>{% endif %}
+            {% if compare %}<span class="badge badge-sale">خصم {{ p.discount_percent }}%</span>{% endif %}
+          </div>
+          {% if p.images|length > 1 %}
+          <div class="gallery-count">{{ p.images|length }} صور</div>
+          {% endif %}
+        </div>
+        {% if p.images|length > 1 %}
+        <div class="gallery-thumbs" role="tablist" aria-label="صور المنتج">
+          {% for img in p.images %}
+          <button type="button" class="gallery-thumb {% if loop.first %}is-active{% endif %}" data-gallery-thumb data-src="{{ url_for('static', filename=img.path) }}" aria-label="صورة {{ loop.index }} من {{ p.name }}">
+            <img src="{{ url_for('static', filename=img.path) }}" alt="" loading="lazy" width="110" height="110">
+          </button>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      {# ---------- Buy box ---------- #}
+      <div class="product-info">
+        <div class="product-cat-row">
+          {% if p.primary_category %}
+          <a class="product-cat" href="{{ url_for('shop.category', slug=p.primary_category.slug) }}">{{ p.primary_category.name }}</a>
+          {% endif %}
+          <span class="product-sku">كود المنتج: {{ p.slug }}</span>
+        </div>
+        <h1 class="product-title">{{ p.name }}</h1>
+        <div class="product-rating-row">
+          {{ stars(p.rating, None, 'md') }}
+          <a href="#reviews" class="rating-link">{% if p.review_count %}التقييم {{ '%.1f'|format(p.rating) }} من 5 ({{ p.review_count }} تقييم){% else %}كن أول من يقيّم هذا المنتج{% endif %}</a>
+          <span class="sep-dot"></span>
+          <span class="product-avail">{% if p.in_stock and p.stock_quantity > 3 %}متوفر الآن{% elif p.in_stock %}باقي {{ p.stock_quantity }} فقط{% else %}غير متوفر حاليًا{% endif %}</span>
+        </div>
+        <p class="product-short">{{ p.short_desc }}</p>
+
+        <div class="buy-box">
+          {{ price_box(p) }}
+          <p class="price-note">{{ icon('info', size=15) }} السعر شامل الضريبة — الدفع عند الاستلام أو أونلاين بالبطاقة / المحفظة / إنستاباي.</p>
+
+          {% if p.highlights %}
+          <ul class="product-highlights">
+            {% for h in p.highlights %}<li>{{ icon('check', size=16) }}<span>{{ h }}</span></li>{% endfor %}
+          </ul>
+          {% endif %}
+
+          {% if p.in_stock %}
+          <form method="post" action="{{ url_for('cart.add') }}" class="buy-form" data-add-to-cart data-buy-form>
+            <input type="hidden" name="_csrf" value="{{ csrf }}">
+            <input type="hidden" name="slug" value="{{ p.slug }}">
+            <div class="buy-row">
+              <div class="qty-stepper" data-qty>
+                <button type="button" data-qty-minus aria-label="تقليل الكمية">{{ icon('minus', size=16) }}</button>
+                <input type="number" name="qty" value="1" min="1" max="{{ p.stock_quantity }}" inputmode="numeric" aria-label="الكمية">
+                <button type="button" data-qty-plus aria-label="زيادة الكمية">{{ icon('plus', size=16) }}</button>
+              </div>
+              <button type="submit" class="btn btn-red btn-lg btn-grow" name="buy_now" value="">{{ icon('cart', size=19) }} أضف إلى السلة</button>
+            </div>
+            <div class="buy-row buy-row-2">
+              <button type="submit" class="btn btn-ink btn-lg btn-grow" name="buy_now" value="1">اشترِ الآن {{ icon('arrow-left', size=18) }}</button>
+              <button type="button" class="btn btn-outline btn-icon-lg" data-wishlist="{{ p.slug }}" data-wishlist-label aria-label="أضف للمفضلة" title="أضف للمفضلة">{{ icon('heart', size=20) }}</button>
+              <button type="button" class="btn btn-outline btn-icon-lg" data-compare="{{ p.slug }}" aria-label="أضف للمقارنة" title="أضف للمقارنة">{{ icon('compare', size=20) }}</button>
+            </div>
+          </form>
+          {% else %}
+          <div class="buy-row">
+            <a href="{{ wa_link }}" target="_blank" rel="noopener" class="btn btn-wa btn-lg btn-grow">{{ icon('whatsapp', size=19) }} اسأل عن التوافر</a>
+          </div>
+          {% endif %}
+
+          <div class="buy-extra">
+            <a href="{{ wa_order_link }}" target="_blank" rel="noopener" class="btn btn-wa-soft btn-block">{{ icon('whatsapp', size=18) }} اطلب أو استفسر على واتساب</a>
+          </div>
+        </div>
+
+        {% if p.stock_quantity <= 5 and p.stock_quantity > 0 %}
+        <div class="stock-alert">{{ icon('alert', size=17) }}<span>الكمية المتاحة محدودة — باقي <strong>{{ p.stock_quantity }}</strong> {{ 'قطعة' if p.stock_quantity > 2 else 'قطعتين' }} في الفرع.</span></div>
+        {% endif %}
+
+        {# ---------- Delivery estimator ---------- #}
+        <div class="delivery-box" data-delivery-box data-payable="{{ p.price_minor }}">
+          <div class="delivery-head">{{ icon('truck', size=20) }}<div><strong>احسب الشحن والتوصيل</strong><small>اختار محافظتك ونعرضلك شركات الشحن المتاحة وتكلفتها.</small></div></div>
+          <div class="delivery-row">
+            <div class="select-wrap">
+              <select data-ship-gov aria-label="المحافظة">
+                {% for g in governorates %}
+                <option value="{{ g.name }}" {% if g.name == 'الإسكندرية' %}selected{% endif %}>{{ g.name }}</option>
+                {% endfor %}
+              </select>
+              {{ icon('chevron-down', size=16) }}
+            </div>
+            <button type="button" class="btn btn-soft" data-ship-check>احسب</button>
+          </div>
+          <div class="delivery-result" data-ship-result>
+            {% if default_ship %}
+            <div class="delivery-line"><span>{{ default_ship.label }}</span><strong>{{ default_ship.price_minor|money if default_ship.price_minor else 'مجاني' }}</strong><small>{{ default_ship.eta }}</small></div>
+            {% endif %}
+            {% if free_threshold %}<p class="delivery-note">{{ icon('sparkles', size=15) }} شحن مجاني للطلبات فوق {{ free_threshold|money }} — واستلام مجاني من فرع سموحة.</p>{% endif %}
+          </div>
+        </div>
+
+        <ul class="product-assurances">
+          <li>{{ icon('shield-check', size=19) }}<span><strong>{{ 'أصلي 100%' if p.authenticity == 'original' else 'بديل متوافق بجودة عالية' }}</strong><small>{{ 'من Canon بضمان الوكيل' if p.authenticity == 'original' else 'جودة مضمونة وسعر اقتصادي' }}</small></span></li>
+          <li>{{ icon('package', size=19) }}<span><strong>استبدال واسترجاع</strong><small>خلال 14 يوم وفق السياسة</small></span></li>
+          <li>{{ icon('lock', size=19) }}<span><strong>دفع آمن</strong><small>بوابة دفع مشفرة أو كاش عند الاستلام</small></span></li>
+        </ul>
+      </div>
+    </div>
+
+    {# ---------- Tabs ---------- #}
+    <div class="product-tabs" data-tabs>
+      <div class="tabs-nav" role="tablist" aria-label="تفاصيل المنتج">
+        <button type="button" class="tab-btn is-active" role="tab" data-tab-target="panel-desc" aria-selected="true">الوصف</button>
+        <button type="button" class="tab-btn" role="tab" data-tab-target="panel-specs" aria-selected="false">المواصفات</button>
+        <button type="button" class="tab-btn" role="tab" data-tab-target="panel-compat" aria-selected="false">التوافق</button>
+        <button type="button" class="tab-btn" role="tab" data-tab-target="panel-reviews" aria-selected="false">التقييمات <span class="tab-count">{{ p.review_count }}</span></button>
+      </div>
+
+      <div class="tab-panel is-active" id="panel-desc" role="tabpanel">
+        <div class="prose">
+          {% for line in p.description.split('\n') %}
+            {% if line.strip() %}<p>{{ line.strip().lstrip('*').strip() }}</p>{% endif %}
+          {% endfor %}
+        </div>
+        {% if p.highlights %}
+        <div class="desc-highlights">
+          {% for h in p.highlights %}<span class="desc-pill">{{ icon('check', size=15) }} {{ h }}</span>{% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="tab-panel" id="panel-specs" role="tabpanel" hidden>
+        {% if p.specs %}
+        <table class="specs-table">
+          <tbody>
+            {% for k, v in p.specs %}
+            <tr><th scope="row">{{ k }}</th><td>{{ v }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <p class="specs-note">{{ icon('info', size=15) }} المواصفات مأخوذة من صفحة المنتج الرسمية وكتالوج Canon Alex لشهر ديسمبر 2026.</p>
+        {% else %}
+        <p class="muted">لا توجد مواصفات إضافية مسجلة لهذا المنتج — تواصل معنا على واتساب لأي استفسار.</p>
+        {% endif %}
+      </div>
+
+      <div class="tab-panel" id="panel-compat" role="tabpanel" hidden>
+        {% if p.compatible_models %}
+        <h3 class="panel-title">متوافق مع طابعات</h3>
+        <div class="model-chips">
+          {% for m in p.compatible_models %}<span class="model-chip">{{ icon('printer', size=16) }} {{ m.name }} <small>{{ m.series }}</small></span>{% endfor %}
+        </div>
+        {% endif %}
+        {% if compat %}
+        <h3 class="panel-title">منتجات أخرى متوافقة مع {{ p.name }}</h3>
+        <div class="compat-grid">
+          {% for cp in compat %}
+          <a class="compat-item" href="{{ url_for('shop.product', slug=cp.slug) }}">
+            <span class="compat-img">{% if cp.image %}<img src="{{ url_for('static', filename=cp.image) }}" alt="{{ cp.name }}" loading="lazy" width="80" height="80">{% endif %}</span>
+            <span class="compat-body"><strong>{{ cp.name }}</strong><span>{{ cp.authenticity == 'original' and 'أصلي' or 'متوافق' }} • {{ cp.technology == 'toner' and 'خرطوشة ليزر' or (cp.technology == 'ink' and 'حبر' or (cp.technology == 'ink-cartridge' and 'خرطوشة حبر' or 'قطعة غيار')) }}</span></span>
+            <span class="compat-price">{{ cp.price_minor|money }}</span>
+          </a>
+          {% endfor %}
+        </div>
+        {% endif %}
+        {% if not p.compatible_models and not compat %}
+        <div class="compat-empty">
+          <p>مش متأكد إذا كان المنتج ده متوافق مع طابعتك؟ ابعتلنا موديل الطابعة على واتساب وهنأكدلك فورًا.</p>
+          <a href="{{ wa_link }}" target="_blank" rel="noopener" class="btn btn-wa">{{ icon('whatsapp', size=18) }} اسأل عن التوافق</a>
+        </div>
+        {% endif %}
+        <div class="compat-finder-link">
+          <a href="{{ url_for('shop.finder') }}" class="link-more">أو استخدم دليل الحبر الذكي لاختيار موديل طابعتك {{ icon('arrow-left', size=16) }}</a>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="panel-reviews" role="tabpanel" hidden>
+        <div class="reviews-layout">
+          <div class="reviews-summary">
+            <div class="rv-score">
+              <strong>{{ '%.1f'|format(p.rating) if p.review_count else '—' }}</strong>
+              {{ stars(p.rating, None, 'lg') }}
+              <span>{% if p.review_count %}بناءً على {{ p.review_count }} تقييم{% else %}لسه مفيش تقييمات{% endif %}</span>
+            </div>
+            {% if p.review_count %}
+            <div class="rv-bars">
+              {% for i in [5, 4, 3, 2, 1] %}
+              <div class="rv-bar-row"><span>{{ i }} {{ icon('star', size=13) }}</span><div class="rv-bar"><span style="width: {{ (dist[i] / p.review_count * 100)|round(0) }}%"></span></div><small>{{ dist[i] }}</small></div>
+              {% endfor %}
+            </div>
+            {% endif %}
+            <div class="rv-note">{{ icon('info', size=15) }} التقييمات بتُنشر بعد مراجعة فريق المتجر للتأكد من أنها من عملاء حقيقيين.</div>
+          </div>
+
+          <div class="reviews-main">
+            <h3 class="panel-title">تقييمات العملاء</h3>
+            {% if reviews %}
+            <div class="review-list">
+              {% for r in reviews %}
+              <article class="review-item">
+                <div class="review-head">
+                  <span class="review-avatar">{{ r.author[:1] }}</span>
+                  <div><strong>{{ r.author }}</strong><small>{{ r.created_at|date_ar }}</small></div>
+                  {{ stars(r.rating, None, 'sm') }}
+                </div>
+                {% if r.title %}<h4>{{ r.title }}</h4>{% endif %}
+                <p>{{ r.body }}</p>
+              </article>
+              {% endfor %}
+            </div>
+            {% else %}
+            <div class="review-empty">
+              <p>لسه مفيش تقييمات منشورة لهذا المنتج. لو جربته، شاركنا رأيك عشان تساعد غيرك!</p>
+            </div>
+            {% endif %}
+
+            <div class="review-form-card">
+              <h3 class="panel-title">اكتب تقييمك</h3>
+              <form class="review-form" data-review-form data-product="{{ p.slug }}" novalidate>
+                <div class="form-row">
+                  <div class="field">
+                    <label for="rv-author">الاسم</label>
+                    <input type="text" id="rv-author" name="author" placeholder="مثال: أحمد م." maxlength="60" required>
+                  </div>
+                  <div class="field">
+                    <label>تقييمك</label>
+                    <div class="star-input" role="radiogroup" aria-label="التقييم من 5">
+                      {% for i in [5, 4, 3, 2, 1] %}
+                      <input type="radio" id="star-{{ i }}" name="rating" value="{{ i }}" {% if loop.first %}checked{% endif %}>
+                      <label for="star-{{ i }}" title="{{ i }} من 5">{{ icon('star', size=24) }}</label>
+                      {% endfor %}
+                    </div>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="rv-title">عنوان التقييم <small>(اختياري)</small></label>
+                  <input type="text" id="rv-title" name="title" placeholder="مثال: طباعة ممتازة وسعر أوفر" maxlength="120">
+                </div>
+                <div class="field">
+                  <label for="rv-body">رأيك في المنتج</label>
+                  <textarea id="rv-body" name="body" rows="4" placeholder="احكيلنا عن تجربتك مع المنتج: الجودة، السعر، سرعة الطباعة…" maxlength="1500" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-red">إرسال التقييم {{ icon('arrow-left', size=17) }}</button>
+                <p class="form-note">بالنشر أنت بتوافق على مراجعة الإدارة للتقييم قبل ظهوره.</p>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    {% if related %}
+    <section class="related-section">
+      <div class="section-head">
+        <div>
+          <span class="kicker">اختيارات ممكن تعجبك</span>
+          <h2 class="section-title">منتجات ذات صلة</h2>
+        </div>
+        <a href="{{ url_for('shop.shop') }}" class="link-more">تصفح المتجر {{ icon('arrow-left', size=16) }}</a>
+      </div>
+      <div class="products-grid products-grid-4">
+        {% for rp in related %}{{ product_card(rp) }}{% endfor %}
+      </div>
+    </section>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

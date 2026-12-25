@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import breadcrumbs_nav with context %}
+{% block title %}إتمام الدفع — طلب {{ order.order_number }} | Canon Alex{% endblock %}
+{% block robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+{% block canonical %}{{ site_url }}{{ request.path }}{% endblock %}
+
+{% block content %}
+{% set pm_label = {'card': 'بطاقة ائتمان / خصم', 'wallet': 'محفظة إلكترونية', 'instapay': 'إنستاباي / تحويل بنكي', 'cod': 'الدفع عند الاستلام'}.get(order.payment_method, order.payment_method) %}
+<section class="page-head page-head-compact">
+  <div class="container">
+    {{ breadcrumbs_nav(breadcrumbs) }}
+    <div class="page-head-row">
+      <div><h1>الدفع الإلكتروني</h1></div>
+      <span class="count-pill">طلب {{ order.order_number }}</span>
+    </div>
+  </div>
+</section>
+
+<section class="section section-pay">
+  <div class="container pay-layout">
+    <div class="pay-main">
+      {% if paymob_error %}
+      <div class="notice notice-warn" role="alert">
+        {{ icon('alert', size=19) }}
+        <div><strong>تعذر الاتصال ببوابة Paymob الآن:</strong> {{ paymob_error }} — تقدر تكمل عبر البوابة التجريبية بالأسفل، أو تحاول لاحقًا.</div>
+      </div>
+      {% endif %}
+
+      {% if order.payment_status == 'failed' %}
+      <div class="notice notice-error" role="alert">
+        {{ icon('alert', size=19) }}
+        <div><strong>فشلت المحاولة السابقة.</strong> تقدر تحاول تاني من البوابة التجريبية، أو ترجع للسلة وتختار طريقة دفع أخرى.</div>
+      </div>
+      {% endif %}
+
+      <div class="demo-gateway">
+        <div class="demo-gateway-head">
+          <div class="dg-brand">
+            <span class="dg-logo">{{ icon('lock', size=22) }}</span>
+            <div><strong>Canon Alex Pay</strong><small>بوابة الدفع التجريبية (Demo Gateway)</small></div>
+          </div>
+          <span class="demo-ribbon">وضع تجريبي</span>
+        </div>
+
+        <div class="dg-amount">
+          <small>المبلغ المطلوب دفعه</small>
+          <strong>{{ order.total_minor|money }}</strong>
+          <span>طلب {{ order.order_number }} • {{ pm_label }}</span>
+        </div>
+
+        <div class="dg-note">
+          {{ icon('info', size=18) }}
+          <p>دي <strong>بوابة محاكاة تجريبية</strong> مش بتخصم أي مبالغ حقيقية ومش بتطلب بيانات بطاقة فعلية. في النسخة النهائية بيتم استبدالها ببوابة Paymob الحقيقية بمجرد إدخال مفاتيح التاجر من لوحة التحكم.</p>
+        </div>
+
+        {% if order.payment_method == 'wallet' and order.wallet_phone %}
+        <div class="dg-wallet">
+          <span class="dg-wallet-ico">{{ icon('wallet', size=22) }}</span>
+          <div><small>رقم المحفظة</small><strong dir="ltr">{{ order.wallet_phone }}</strong></div>
+        </div>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('checkout.demo_process', order_number=order.order_number, token=token) }}" class="dg-actions" data-submit-once>
+          <input type="hidden" name="_csrf" value="{{ csrf }}">
+          <button type="submit" name="result" value="success" class="btn btn-red btn-lg btn-block dg-pay-btn">
+            {{ icon('shield-check', size=19) }} محاكاة الدفع الناجح — {{ order.total_minor|money }}
+          </button>
+          <button type="submit" name="result" value="fail" class="btn btn-outline btn-block dg-fail-btn">
+            {{ icon('alert', size=17) }} محاكاة فشل الدفع
+          </button>
+        </form>
+
+        <div class="dg-foot">
+          <span>{{ icon('lock', size=15) }} اتصال مشفر SSL</span>
+          <span>{{ icon('shield-check', size=15) }} PCI-DSS في البوابة الحقيقية</span>
+          <span>{{ icon('card', size=15) }} فيزا • ماستركارد • ميزة • محافظ</span>
+        </div>
+      </div>
+
+      {% if paymob_enabled %}
+      <div class="paymob-strip">
+        {{ icon('info', size=17) }}
+        <span>بوابة Paymob مفعّلة على المتجر، لكن محاولة الاتصال الأخيرة لم تكتمل — لو استمرت المشكلة تواصل معنا على واتساب ونساعدك فورًا.</span>
+      </div>
+      {% endif %}
+    </div>
+
+    <aside class="checkout-summary">
+      <div class="summary-card">
+        <h2>ملخص الطلب</h2>
+        <ul class="co-items">
+          {% for it in order['items'] %}
+          <li class="co-item">
+            <a href="{{ url_for('shop.product', slug=it.slug) }}" class="co-item-img">
+              {% if it.image %}<img src="{{ url_for('static', filename=it.image) }}" alt="{{ it.name }}" width="64" height="64" loading="lazy">{% endif %}
+              <span class="co-qty">{{ it.qty }}</span>
+            </a>
+            <div class="co-item-info"><a href="{{ url_for('shop.product', slug=it.slug) }}">{{ it.name }}</a><small>{{ it.unit_price_minor|money }} × {{ it.qty }}</small></div>
+            <strong>{{ it.line_total_minor|money }}</strong>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="summary-rows">
+          <div class="summary-row"><span>الإجمالي الفرعي</span><strong>{{ order.subtotal_minor|money }}</strong></div>
+          {% if order.discount_minor %}
+          <div class="summary-row summary-discount"><span>خصم كوبون {% if order.coupon_code %}<code>{{ order.coupon_code }}</code>{% endif %}</span><strong>− {{ order.discount_minor|money }}</strong></div>
+          {% endif %}
+          <div class="summary-row"><span>الشحن <small>{{ CARRIERS[order.shipping_provider].label if order.shipping_provider in CARRIERS else order.shipping_provider }}</small></span><strong>{% if order.shipping_minor %}{{ order.shipping_minor|money }}{% else %}مجاني{% endif %}</strong></div>
+          {% if order.cod_fee_minor %}
+          <div class="summary-row"><span>رسوم الدفع عند الاستلام</span><strong>{{ order.cod_fee_minor|money }}</strong></div>
+          {% endif %}
+        </div>
+        <div class="summary-total"><span>الإجمالي المطلوب</span><strong>{{ order.total_minor|money }}</strong></div>
+        <p class="summary-secure">{{ icon('lock', size=15) }} بياناتك محمية — مش بنخزن بيانات بطاقتك على سيرفرات المتجر.</p>
+        <a href="{{ url_for('checkout.order_detail', order_number=order.order_number, token=token) }}" class="btn btn-ghost btn-block">تفاصيل الطلب</a>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}
